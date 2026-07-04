@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento - Salão de Manicure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: #ff477e;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255,71,126,0.3);
+            transition: 0.3s;
+            z-index: 100;
+        }
+
+        .admin-btn:hover {
+            background: #ff2b67;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 60px auto 0;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            color: #ff477e;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffd6e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff477e;
+            box-shadow: 0 0 0 4px rgba(255,71,126,0.1);
+        }
+
+        .btn-agendar {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff477e, #ff6b9d);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-agendar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,71,126,0.4);
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff0f5;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* MODAIS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 10px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        .btn-entrar { background: #ff477e; color: white; }
+        .btn-fechar { background: #ddd; color: #333; }
+        .btn-cancelar { background: #ff3333; color: white; padding: 6px 10px; font-size: 13px; width: auto; }
+
+        .erro { color: red; margin-top: 10px; display: none; text-align: center; }
+        .sucesso { color: green; margin-top: 10px; display: none; text-align: center; font-weight: bold; }
+
+        /* LISTA DE AGENDAMENTOS */
+        .agendamento-item {
+            background: #fff0f5;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff477e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .agendamento-dados { font-size: 14px; line-height: 1.5; }
+        .vazio { text-align: center; color: #888; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<button class="admin-btn" onclick="abrirModalLogin()">🔐 Admin</button>
+
+<!-- MODAL LOGIN -->
+<div id="modalLogin" class="modal">
+    <div class="modal-content" style="max-width: 380px;">
+        <h2>Acesso Administrativo</h2>
+        <input type="password" id="senhaAdmin" placeholder="Digite a senha">
+        <button class="btn btn-entrar" onclick="verificarSenha()">Entrar</button>
+        <button class="btn btn-fechar" onclick="fecharModalLogin()">Fechar</button>
+        <p id="msgErroLogin" class="erro">Senha incorreta! Tente novamente.</p>
+    </div>
+</div>
+
+<!-- MODAL PAINEL ADMIN -->
+<div id="modalAdmin" class="modal">
+    <div class="modal-content">
+        <h2>📋 Todos os Agendamentos</h2>
+        <div id="listaAgendamentos"></div>
+        <button class="btn btn-fechar" onclick="fecharModalAdmin()">Fechar</button>
+    </div>
+</div>
+
+<div class="container">
+    <h1>💅 Agende seu Horário</h1>
+
+    <form id="formAgendamento">
+        <div class="form-group">
+            <label>Nome Completo *</label>
+            <input type="text" id="nome" required placeholder="Digite seu nome completo">
+        </div>
+
+        <div class="form-group">
+            <label>WhatsApp com DDD *</label>
+            <input type="tel" id="whatsapp" required placeholder="(11) 99999-9999" maxlength="15">
+        </div>
+
+        <div class="form-group">
+            <label>Data do Atendimento *</label>
+            <input type="date" id="data" required onchange="gerarHorarios()">
+        </div>
+
+        <div class="form-group">
+            <label>Horário *</label>
+            <select id="horario" required>
+                <option value="">Selecione uma data primeiro</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Serviço Desejado</label>
+            <select id="servico">
+                <option>Manicure Simples</option>
+                <option>Pedicure Simples</option>
+                <option>Manicure + Pedicure</option>
+                <option>Unhas de Gel</option>
+                <option>Alongamento</option>
+                <option>Decoração de Unhas</option>
+            </select>
+        </div>
+
+        <button type="button" class="btn-agendar" onclick="agendar()">Confirmar Agendamento</button>
+    </form>
+
+    <div id="mensagemSucesso" class="sucesso"></div>
+
+    <div class="info">
+        📅 Atendimento: <strong>06:00 às 22:00</strong><br>
+        🍽️ Almoço: <strong>12:00 às 13:00</strong><br>
+        ✅ Confirmação por WhatsApp automática.
+    </div>
+</div>
+
+<script>
+// CONFIGURAÇÕES
+const HORARIO_INICIO = 6;
+const HORARIO_FIM = 22;
+const ALMOCO_INICIO = 12;
+const ALMOCO_FIM = 13;
+const SENHA_ADMIN = "admin123";
+
+// SALVAR E CARREGAR DADOS (LOCAL STORAGE)
+function carregarAgendamentos() {
+    const dados = localStorage.getItem('agendamentos');
+    return dados ? JSON.parse(dados) : [];
+}
+
+function salvarAgendamentos(lista) {
+    localStorage.setItem('agendamentos', JSON.stringify(lista));
+}
+
+// GERAR HORÁRIOS DISPONÍVEIS (BLOQUEIA OS JÁ AGENDADOS)
+function gerarHorarios() {
+    const dataEscolhida = document.getElementById('data').value;
+    const select = document.getElementById('horario');
+    select.innerHTML = '<option value="">Selecione um horário</option>';
+
+    if (!dataEscolhida) return;
+
+    const agendamentos = carregarAgendamentos();
+    const horariosOcupados = agendamentos
+        .filter(ag => ag.data === dataEscolhida)
+        .map(ag => ag.horario);
+
+    for (let hora = HORARIO_INICIO; hora < HORARIO_FIM; hora++) {
+        if (hora >= ALMOCO_INICIO && hora < ALMOCO_FIM) continue;
+
+        for (let min = 0; min < 60; min += 30) {
+            const horaStr = hora.toString().padStart(2, '0');
+            const minStr = min.toString().padStart(2, '0');
+            const horarioCompleto = `${horaStr}:${minStr}`;
+
+            const opcao = document.createElement('option');
+            opcao.value = horarioCompleto;
+
+            if (horariosOcupados.includes(horarioCompleto)) {
+                opcao.textContent = `${horarioCompleto} - OCUPADO`;
+                opcao.disabled = true;
+            } else {
+                opcao.textContent = horarioCompleto;
+            }
+
+            select.appendChild(opcao);
+        }
+    }
+}
+
+// FUNÇÕES DE LOGIN E PAINEL ADMIN
+function abrirModalLogin() {
+    document.getElementById('modalLogin').style.display = 'flex';
+    document.getElementById('senhaAdmin').value = '';
+    document.getElementById('msgErroLogin').style.display = 'none';
+}
+
+function fecharModalLogin() {
+    document.getElementById('modalLogin').style.display = 'none';
+}
+
+function verificarSenha() {
+    const senha = document.getElementById('senhaAdmin').value.trim();
+    if (senha === SENHA_ADMIN) {
+        fecharModalLogin();
+        abrirPainelAdmin();
+    } else {
+        document.getElementById('msgErroLogin').style.display = 'block';
+    }
+}
+
+function abrirPainelAdmin() {
+    document.getElementById('modalAdmin').style.display = 'flex';
+    listarAgendamentos();
+}
+
+function fecharModalAdmin() {
+    document.getElementById('modalAdmin').style.display = 'none';
+}
+
+function listarAgendamentos() {
+    const lista = document.getElementById('listaAgendamentos');
+    const agendamentos = carregarAgendamentos();
+
+    if (agendamentos.length === 0) {
+        lista.innerHTML = '<p class="vazio">Nenhum agendamento cadastrado ainda.</p>';
+        return;
+    }
+
+    // Ordenar por data e horário
+    agendamentos.sort((a, b) => {
+        const dataHoraA = new Date(`${a.data}T${a.horario}`);
+        const dataHoraB = new Date(`${b.data}T${b.horario}`);
+        return dataHoraA - dataHoraB;
+    });
+
+    lista.innerHTML = '';
+    agendamentos.forEach((ag, indice) => {
+        const item = document.createElement('div');
+        item.className = 'agendamento-item';
+        item.innerHTML = `
+            <div class="agendamento-dados">
+                <strong>${ag.nome}</strong><br>
+                📅 ${new Date(ag.data + 'T00:00:00').toLocaleDateString('pt-BR')} às ${ag.horario}<br>
+                📱 ${ag.whatsapp}<br>
+                💅 ${ag.servico}
+            </div>
+            <button class="btn btn-cancelar" onclick="desmarcar(${indice})">Desmarcar</button>
+        `;
+        lista.appendChild(item);
+    });
+}
+
+function desmarcar(indice) {
+    if (confirm('Tem certeza que deseja desmarcar esse horário? O horário voltará a ficar disponível.')) {
+        const agendamentos = carregarAgendamentos();
+        agendamentos.splice(indice, 1);
+        salvarAgendamentos(agendamentos);
+        listarAgendamentos();
+        gerarHorarios(); // Atualiza lista de horários disponíveis
+        alert('✅ Agendamento cancelado com sucesso! Horário liberado.');
+    }
+}
+
+// FUNÇÃO DE AGENDAMENTO
+function agendar() {
+    const nome = document.getElementById('nome').value.trim();
+    let whatsapp = document.getElementById('whatsapp').value.trim();
+    const data = document.getElementById('data').value;
+    const horario = document.getElementById('horario').value;
+    const servico = document.getElementById('servico').value;
+    const msgSucesso = document.getElementById('mensagemSucesso');
+
+    if (!nome || !whatsapp || !data || !horario) {
+        alert('⚠️ Preencha todos os campos obrigatórios!');
+        return;
+    }
+
+    // Verificar se horário já não foi ocupado (segurança extra)
+    const agendamentos = carregarAgendamentos();
+    const jaExiste = agendamentos.some(ag => ag.data === data && ag.horario === horario);
+    if (jaExiste) {
+        alert('⚠️ Esse horário acabou de ser ocupado! Escolha outro por favor.');
+        gerarHorarios();
+        return;
+    }
+
+    // Formatar WhatsApp
+    whatsapp = whatsapp.replace(/\D/g, '');
+    if (whatsapp.length === 11 || whatsapp.length === 10) {
+        whatsapp = `55${whatsapp}`;
+    } else {
+        alert('⚠️ Número de WhatsApp inválido!');
+        return;
+    }
+
+    // Salvar novo agendamento
+    agendamentos.push({ nome, whatsapp, data, horario, servico });
+    salvarAgendamentos(agendamentos);
+
+    // Mensagem WhatsApp
+    const dataFormatada = new Date(data + 'T00:00:00').toLocaleDateString('pt-BR');
+    const mensagem = `Olá! 🤍 Meu nome é ${nome}, confirmei meu agendamento no Salão de Manicure para o dia ${dataFormatada} às ${horario}. Serviço: ${servico}. Muito obrigada! 💅`;
+    const link = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`;
+
+    msgSucesso.textContent = `🎉 Agendamento confirmado! Abrindo WhatsApp...`;
+    msgSucesso.style.display = 'block';
+
+    setTimeout(() => {
+        window.open(link, '_blank');
+        document.getElementById('formAgendamento').reset();
+        gerarHorarios();
+        msgSucesso.style.display = 'none';
+    }, 1500);
+}
+
+// INICIALIZAR SISTEMA
+document.getElementById('data').min = new Date().toISOString().split('T')[0];
+
+window.onclick = (e) => {
+    if (e.target.id === 'modalLogin') fecharModalLogin();
+    if (e.target.id === 'modalAdmin') fecharModalAdmin();
+};
+</script>
+</body>
+</html>
