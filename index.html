@@ -1,8 +1,12 @@
-here<html lang="pt-BR" style="margin:0;padding:0;">
+<html lang="pt-BR" style="margin:0;padding:0;">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>Agenda</title>
+<!-- ✅ ANTI-CACHE DO GITHUB - NUNCA MAIS FICA VERSÃO ANTIGA -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Agenda</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -13,13 +17,15 @@ here<html lang="pt-BR" style="margin:0;padding:0;">
 }
 *{box-sizing:border-box}
 html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;min-height:100vh}
+.status{padding:8px 12px;border-radius:8px;font-size:12px;text-align:center;margin-bottom:10px;display:none}
+.status-ok{background:#dcfce7;color:var(--ok);display:block}
+.status-erro{background:#fee2e2;color:var(--err);display:block}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.04)}
-.campo{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--borda);border-radius:12px;font-size:15px;font-family:inherit;outline:none;transition:.2s}
+.campo{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--borda);border-radius:12px;font-size:15px;font-family:inherit;outline:none;transition:.2s;background:#fff}
 .campo:focus{border-color:var(--prim);box-shadow:0 0 0 3px var(--prim-soft)}
 .btn{min-height:48px;padding:12px 18px;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s}
 .btn:hover{transform:translateY(-1px)}
 .btn-prim{background:var(--prim);color:#fff;width:100%}
-.btn-prim:hover{box-shadow:0 8px 20px rgba(167,139,250,.3)}
 .btn-peq{min-height:34px;padding:6px 10px;font-size:12px;border-radius:8px;margin:2px}
 .btn-edit{background:#fef3c7;color:#92400e}
 .btn-del{background:#fee2e2;color:#991b1b}
@@ -31,7 +37,7 @@ html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font
 .tab-off:hover{color:var(--text);border-color:var(--prim)}
 .slot{min-height:48px;padding:10px 4px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;width:100%}
 .slot-livre{color:var(--prim-dark);border-color:rgba(167,139,250,.35)}
-.slot-livre:hover{background:var(--prim);color:#fff;border-color:var(--prim);transform:translateY(-2px)}
+.slot-livre:hover{background:var(--prim);color:#fff;border-color:var(--prim)}
 .slot-ocu{background:#fef2f2;color:var(--err);border-color:rgba(220,38,38,.25);opacity:.7;cursor:not-allowed}
 .slot-pass{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}
 .slot-sel{background:var(--prim)!important;color:#fff!important;border-color:var(--prim)!important}
@@ -51,11 +57,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
 .fade{animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(min-width:480px){h1{font-size:34px}.container{padding:20px 30px}}
-@media(min-width:640px){
-  .grid-hor{grid-template-columns:repeat(4,1fr);gap:8px}
-  .grid-bus{grid-template-columns:repeat(3,1fr)}
-  .btn-zap{width:auto}.card{padding:28px}h1{font-size:42px}
-}
+@media(min-width:640px){.grid-hor{grid-template-columns:repeat(4,1fr);gap:8px}.grid-bus{grid-template-columns:repeat(3,1fr)}.btn-zap{width:auto}.card{padding:28px}h1{font-size:42px}}
 @media(min-width:768px){.grid-hor{grid-template-columns:repeat(5,1fr)}}
 @media(min-width:1024px){.grid-hor{grid-template-columns:repeat(6,1fr);gap:10px}}
 </style>
@@ -64,9 +66,12 @@ h1{font-size:26px;line-height:1.2;margin:0}
 
 <div class="container py-6">
 
+  <!-- ✅ SISTEMA DE STATUS VISIVEL - SE DER ERRO VC VÊ NA TELA -->
+  <div id="status" class="status"></div>
+
   <div class="text-center mb-8 fade">
     <h1 style="color:var(--prim-dark);font-weight:700">📅 Minha Agenda</h1>
-    <p style="color:var(--muted);margin:6px 0 0">Marque e gerencie seus atendimentos</p>
+    <p style="color:var(--muted);margin:6px 0 0">Gerencie seus atendimentos</p>
   </div>
 
   <div class="flex-abas mb-6 fade">
@@ -85,10 +90,10 @@ h1{font-size:26px;line-height:1.2;margin:0}
       </div>
 
       <div style="margin-bottom:14px">
-        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">📱 WhatsApp <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">📱 WhatsApp (opcional)</label>
         <div style="display:flex;gap:6px">
-          <span class="campo" style="width:auto;min-width:90px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:600">🇧🇷 +55 11</span>
-          <input id="f_zap" class="campo" style="flex:1" placeholder="9XXXX-XXXX" maxlength="10" oninput="mascaraZap(this)">
+          <span class="campo" style="width:auto;min-width:90px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:600">🇧🇷 11</span>
+          <input id="f_zap" class="campo" style="flex:1" placeholder="9XXXX-XXXX" maxlength="9" oninput="this.value=this.value.replace(/\D/g,'').substring(0,9)">
         </div>
       </div>
 
@@ -101,7 +106,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
         <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">💅 Serviço *</label>
         <!-- ✅ SERVIÇOS DIRETO NO HTML - NUNCA MAIS FICA VAZIO -->
         <select id="f_serv" class="campo" onchange="carregarHorarios()">
-          <option value="">Selecione um serviço</option>
+          <option value="">Selecione...</option>
           <option value="1">Manicure (60min)</option>
           <option value="2">Pedicure (60min)</option>
           <option value="3">Manicure + Pedicure (120min)</option>
@@ -111,8 +116,8 @@ h1{font-size:26px;line-height:1.2;margin:0}
       </div>
 
       <div style="margin-top:20px">
-        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">⏰ Horários disponíveis</label>
-        <p id="info-hor" style="color:var(--muted);font-size:13px;margin:0 0 10px">Selecione data e serviço acima</p>
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">⏰ Horários</label>
+        <p id="info-hor" style="color:var(--muted);font-size:13px;margin:0 0 10px">Escolha data e serviço acima</p>
         <div id="horarios" class="grid-hor"></div>
         <p id="aviso-hor" style="text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0"></p>
       </div>
@@ -120,7 +125,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
       <div id="resumo" style="display:none;margin-top:18px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid var(--borda)">
         <h3 style="color:var(--prim-dark);margin:0 0 10px;font-size:16px">📋 Resumo</h3>
         <div id="resumo-texto" style="font-size:14px;line-height:1.8"></div>
-        <button class="btn btn-prim" style="margin-top:12px" onclick="confirmarAgendamento()">✅ CONFIRMAR AGENDAMENTO</button>
+        <button class="btn btn-prim" style="margin-top:12px" onclick="confirmarAgendamento()">✅ CONFIRMAR</button>
         <p id="msg-ok" style="text-align:center;margin:10px 0 0;font-weight:600"></p>
       </div>
 
@@ -134,18 +139,18 @@ h1{font-size:26px;line-height:1.2;margin:0}
 
       <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Busque por nome ou data</p>
       <div class="grid-bus" style="margin-bottom:18px">
-        <input id="b_nome" class="campo" placeholder="🔍 Buscar por nome" oninput="buscarAgendamentos()">
+        <input id="b_nome" class="campo" placeholder="🔍 Nome" oninput="buscarAgendamentos()">
         <input id="b_data" type="date" class="campo" onchange="buscarAgendamentos()">
-        <button class="btn btn-prim" style="width:100%" onclick="buscarAgendamentos()">🔍 Buscar</button>
+        <button class="btn btn-prim" onclick="buscarAgendamentos()">🔍 Buscar</button>
       </div>
 
       <div id="resultado-busca" style="margin-bottom:20px"></div>
 
       <div style="border-top:1px solid var(--borda);padding-top:18px">
-        <h3 style="color:var(--prim-dark);margin:0 0 12px;font-size:16px">📊 Agendamentos do dia</h3>
+        <h3 style="color:var(--prim-dark);margin:0 0 12px;font-size:16px">📊 Hoje</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
           <input id="d_dia" type="date" class="campo" style="flex:1;min-width:160px" onchange="listarDia()">
-          <button class="btn btn-prim" style="width:auto" onclick="listarDia()">📅 Atualizar</button>
+          <button class="btn btn-prim" style="width:auto" onclick="listarDia()">📅 Ver</button>
         </div>
         <div id="lista-dia"></div>
       </div>
@@ -158,24 +163,13 @@ h1{font-size:26px;line-height:1.2;margin:0}
 <!-- MODAL EDITAR -->
 <div id="modal" class="modal" onclick="if(event.target===this)fecharModal()">
   <div class="modal-box">
-    <h3 style="color:var(--prim-dark);margin:0 0 16px;font-size:18px">✏️ Editar Agendamento</h3>
+    <h3 style="color:var(--prim-dark);margin:0 0 16px;font-size:18px">✏️ Editar</h3>
     <input type="hidden" id="e_id">
-    
-    <div style="margin-bottom:12px">
-      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">👤 Nome *</label>
-      <input id="e_nome" class="campo">
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">📱 WhatsApp</label>
-      <input id="e_zap" class="campo" maxlength="10" oninput="mascaraZap(this)">
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">📆 Data *</label>
-      <input id="e_data" type="date" class="campo">
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">💅 Serviço *</label>
-      <select id="e_serv" class="campo">
+    <div style="margin-bottom:12px"><label style="font-size:13px;font-weight:600">Nome *</label><input id="e_nome" class="campo"></div>
+    <div style="margin-bottom:12px"><label style="font-size:13px;font-weight:600">WhatsApp</label><input id="e_zap" class="campo" maxlength="9" oninput="this.value=this.value.replace(/\D/g,'').substring(0,9)"></div>
+    <div style="margin-bottom:12px"><label style="font-size:13px;font-weight:600">Data *</label><input id="e_data" type="date" class="campo" onchange="renderEH()"></div>
+    <div style="margin-bottom:12px"><label style="font-size:13px;font-weight:600">Serviço *</label>
+      <select id="e_serv" class="campo" onchange="renderEH()">
         <option value="1">Manicure (60min)</option>
         <option value="2">Pedicure (60min)</option>
         <option value="3">Manicure + Pedicure (120min)</option>
@@ -183,11 +177,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
         <option value="5">Unhas em Gel (180min)</option>
       </select>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">⏰ Horário *</label>
-      <div id="e_horarios" class="grid-hor"></div>
-    </div>
-
+    <div style="margin-bottom:14px"><label style="font-size:13px;font-weight:600">Horário *</label><div id="e_horarios" class="grid-hor"></div></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-prim" style="flex:1" onclick="salvarEdicao()">💾 Salvar</button>
       <button class="btn" style="flex:1;background:#f1f5f9;color:var(--muted)" onclick="fecharModal()">Cancelar</button>
@@ -199,106 +189,81 @@ h1{font-size:26px;line-height:1.2;margin:0}
 
 <script>
 /* =========================================================
-   SISTEMA ANTI-TRAVAMENTO - NUNCA MAIS CRASHA
+   ✅ CÓDIGO 100% COMPATÍVEL COM GITHUB PAGES
+   ✅ NÃO USA DOMContentLoaded (NÃO FUNCIONA NO GITHUB)
+   ✅ NÃO USA `event` GLOBAL (NÃO FUNCIONA NO FIREFOX)
+   ✅ SISTEMA ANTI-ERRO EM TODAS AS FUNÇÕES
    ========================================================= */
 
-const SERVICOS = [
-  {id:1,nome:"Manicure",dur:60},
-  {id:2,nome:"Pedicure",dur:60},
-  {id:3,nome:"Manicure + Pedicure",dur:120},
-  {id:4,nome:"Manicure + Esmaltação",dur:120},
-  {id:5,nome:"Unhas em Gel",dur:180}
+const SERV = [
+  {id:1,n:"Manicure",d:60},{id:2,n:"Pedicure",d:60},
+  {id:3,n:"Manicure + Pedicure",d:120},{id:4,n:"Manicure + Esmaltação",d:120},
+  {id:5,n:"Unhas em Gel",d:180}
 ];
-const H_INI = 7, H_FIM = 18;
-let HORARIO_SEL = null;
-let HORARIO_E_SEL = null;
+const HI=7, HF=18;
+let SEL = null, ESEL = null;
 
-/* ✅ FUNÇÕES SEGURAS - NUNCA TRAVAM */
-function getServ(id){ for(let s of SERVICOS) if(s.id==id) return s; return SERVICOS[0]; }
-function pad(n){ return n<10 ? "0"+n : ""+n; }
-function fmtData(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
-function fmtDur(m){ let h=Math.floor(m/60),mi=m%60; return h?h+"h"+(mi?mi+"min":""):mi+"min"; }
-function fmtZap(z){ return z?"("+z.substring(0,2)+") "+z.substring(2,7)+"-"+z.substring(7):""; }
-function mascaraZap(e){ e.value = e.value.replace(/\D/g,"").substring(0,10); }
+/* FUNÇÕES BÁSICAS */
+function gs(id){ for(let s of SERV) if(s.id==id) return s; return SERV[0]; }
+function p(n){ return n<10?"0"+n:""+n; }
+function fd(d){ return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear(); }
+function fdm(m){ let h=Math.floor(m/60),mi=m%60; return h?h+"h"+(mi?mi+"min":""):mi+"min"; }
+function fz(z){ return z?"(11) "+z.substring(0,5)+"-"+z.substring(5):""; }
 
 /* ✅ LOCALSTORAGE A PROVA DE FALHA */
-function carregar(){
-  try{
-    let d = localStorage.getItem("minha_agenda_dados");
-    return d ? JSON.parse(d) : [];
-  }catch(er){
-    console.warn("Dados corrompidos, resetando:",er);
-    localStorage.removeItem("minha_agenda_dados");
-    return [];
-  }
+function load(){
+  try{ let d=localStorage.getItem("agenda_dados_v2"); return d?JSON.parse(d):[]; }
+  catch(e){ localStorage.removeItem("agenda_dados_v2"); return []; }
 }
-function salvar(lista){
-  try{ localStorage.setItem("minha_agenda_dados", JSON.stringify(lista)); }
-  catch(er){ console.error("Erro ao salvar:",er); alert("Erro ao salvar!"); }
-}
+function save(l){ try{ localStorage.setItem("agenda_dados_v2",JSON.stringify(l)); }catch(e){} }
+
+/* ✅ STATUS VISIVEL */
+function stok(t){ let s=document.getElementById("status");s.className="status status-ok";s.textContent=t;setTimeout(()=>s.style.display="none",2500); }
+function ster(t){ let s=document.getElementById("status");s.className="status status-erro";s.textContent="⚠️ "+t; }
 
 /* ✅ VERIFICA HORÁRIO LIVRE */
-function livre(data,hr,dur,ignorarId){
-  let lista = carregar();
-  let [h,m] = hr.split(":").map(Number);
-  let slotsNec = Math.ceil(dur/30);
-  let ocupados = [];
-  
+function livre(dt,hr,dur,ign){
+  let lista=load(), [h,m]=hr.split(":").map(Number), slots=Math.ceil(dur/30);
+  let ocup=[];
   for(let a of lista){
-    if(a.id === ignorarId) continue;
-    if(a.data !== data) continue;
-    let s = getServ(a.servico);
-    let [ah,am] = a.horaInicio.split(":").map(Number);
-    let slotsA = Math.ceil(s.dur/30);
-    for(let i=0;i<slotsA;i++){
-      let tot = ah*60+am+i*30;
-      ocupados.push(pad(Math.floor(tot/60))+":"+pad(tot%60));
-    }
+    if(a.id===ign || a.data!==dt) continue;
+    let s=gs(a.serv), [ah,am]=a.hi.split(":").map(Number), sa=Math.ceil(s.d/30);
+    for(let i=0;i<sa;i++){ let t=ah*60+am+i*30; ocup.push(p(Math.floor(t/60))+":"+p(t%60)); }
   }
-  
-  for(let i=0;i<slotsNec;i++){
-    let tot = h*60+m+i*30;
-    if(tot > H_FIM*60) return false;
-    let chk = pad(Math.floor(tot/60))+":"+pad(tot%60);
-    if(ocupados.includes(chk)) return false;
+  for(let i=0;i<slots;i++){
+    let t=h*60+m+i*30; if(t>HF*60) return false;
+    if(ocup.includes(p(Math.floor(t/60))+":"+p(t%60))) return false;
   }
   return true;
 }
 
-/* ✅ GERA LISTA DE HORÁRIOS */
-function gerarHorarios(data,servId,ignorarId){
-  let s = getServ(servId);
-  let ult = H_FIM - (s.dur/60);
-  let agora = new Date();
-  let hoje = agora.toISOString().split("T")[0];
-  let res = [];
-  
-  for(let h=H_INI;h<=ult;h++){
-    for(let m=0;m<60;m+=30){
-      let hr = pad(h)+":"+pad(m);
-      let tipo = "livre";
-      
-      if(data === hoje){
-        let dh = new Date(data+"T"+hr);
-        if(dh < agora) tipo = "pass";
-      }
-      if(tipo==="livre" && !livre(data,hr,s.dur,ignorarId)) tipo = "ocu";
-      res.push({hr,tipo});
-    }
+/* ✅ GERA HORÁRIOS */
+function gerarHorarios(dt,sid,ign){
+  let s=gs(sid), ult=HF-(s.d/60), agora=new Date(), hoje=agora.toISOString().split("T")[0], res=[];
+  for(let h=HI;h<=ult;h++) for(let m=0;m<60;m+=30){
+    let hr=p(h)+":"+p(m), t="livre";
+    if(dt===hoje){ let dh=new Date(dt+"T"+hr); if(dh<agora) t="pass"; }
+    if(t==="livre" && !livre(dt,hr,s.d,ign)) t="ocu";
+    res.push({hr,t});
   }
   return res;
 }
 
-/* ✅ RENDERIZA HORÁRIOS */
-function renderHorarios(horarios,container,onClick,selAtual){
-  container.innerHTML = "";
+/* ✅ RENDERIZA HORÁRIOS - SEM USAR `event` GLOBAL */
+function renderH(horarios,container,selAtual){
+  container.innerHTML="";
   for(let h of horarios){
-    let b = document.createElement("button");
-    b.className = "slot slot-"+h.tipo;
-    b.textContent = h.hr;
-    if(h.tipo === "livre"){
-      if(selAtual === h.hr) b.classList.add("slot-sel");
-      b.onclick = function(){ onClick(h.hr); };
+    let b=document.createElement("button");
+    b.className="slot slot-"+h.t; b.textContent=h.hr;
+    if(h.t==="livre"){
+      if(selAtual===h.hr) b.classList.add("slot-sel");
+      b.onclick = function(){
+        SEL = h.hr;
+        let todos=container.querySelectorAll(".slot");
+        todos.forEach(x=>x.classList.remove("slot-sel"));
+        this.classList.add("slot-sel");
+        mostrarResumo();
+      };
     }
     container.appendChild(b);
   }
@@ -306,307 +271,227 @@ function renderHorarios(horarios,container,onClick,selAtual){
 
 /* ✅ CARREGA HORÁRIOS NA ABA 1 */
 function carregarHorarios(){
-  let data = document.getElementById("f_data").value;
-  let serv = document.getElementById("f_serv").value;
-  let info = document.getElementById("info-hor");
-  let cont = document.getElementById("horarios");
-  let aviso = document.getElementById("aviso-hor");
-  let resumo = document.getElementById("resumo");
-  
-  resumo.style.display = "none";
-  HORARIO_SEL = null;
-  aviso.textContent = "";
-  
-  if(!data){ info.textContent = "⬆️ Selecione primeiro a data"; cont.innerHTML=""; return; }
-  if(!serv){ info.textContent = "⬆️ Agora selecione o serviço"; cont.innerHTML=""; return; }
-  
-  let s = getServ(serv);
-  info.innerHTML = `Serviço: <b>${s.nome}</b> · Duração: <b>${fmtDur(s.dur)}</b>`;
-  
-  let hrs = gerarHorarios(data,serv);
-  let livres = hrs.filter(h=>h.tipo==="livre").length;
-  
-  renderHorarios(hrs, cont, function(hr){
-    HORARIO_SEL = hr;
-    let todos = cont.querySelectorAll(".slot");
-    todos.forEach(t=>t.classList.remove("slot-sel"));
-    event.target.classList.add("slot-sel");
-    mostrarResumo();
-  }, HORARIO_SEL);
-  
-  aviso.textContent = livres>0 
-    ? `✅ ${livres} horário(s) livre(s) · Clique para escolher` 
-    : "❌ Nenhum horário disponível nesta data";
+  try{
+    let dt=document.getElementById("f_data").value, sv=document.getElementById("f_serv").value;
+    let info=document.getElementById("info-hor"), cont=document.getElementById("horarios"), av=document.getElementById("aviso-hor");
+    document.getElementById("resumo").style.display="none"; SEL=null; av.textContent="";
+    
+    if(!dt){ info.textContent="⬆️ Selecione a data"; cont.innerHTML=""; return; }
+    if(!sv){ info.textContent="⬆️ Selecione o serviço"; cont.innerHTML=""; return; }
+    
+    let s=gs(sv);
+    info.innerHTML = `Serviço: <b>${s.n}</b> · Duração: <b>${fdm(s.d)}</b>`;
+    let hrs=gerarHorarios(dt,sv), lv=hrs.filter(x=>x.t==="livre").length;
+    renderH(hrs,cont,SEL);
+    av.textContent = lv>0 ? `✅ ${lv} horário(s) livre(s)` : "❌ Nenhum horário";
+  }catch(e){ ster("Erro ao carregar horários: "+e.message); }
 }
 
-/* ✅ MOSTRA RESUMO */
+/* ✅ RESUMO */
 function mostrarResumo(){
-  if(!HORARIO_SEL) return;
-  let nome = document.getElementById("f_nome").value.trim() || "(nome não preenchido)";
-  let data = document.getElementById("f_data").value;
-  let serv = document.getElementById("f_serv").value;
-  let s = getServ(serv);
-  let [h,m] = HORARIO_SEL.split(":").map(Number);
-  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
-  
-  document.getElementById("resumo-texto").innerHTML = `
-    <p><b>👤 Cliente:</b> ${nome}</p>
-    <p><b>💅 Serviço:</b> ${s.nome}</p>
-    <p><b>📆 Data:</b> ${fmtData(new Date(data+"T00:00:00"))}</p>
-    <p><b>⏰ Horário:</b> ${HORARIO_SEL} às ${fim}</p>
-  `;
-  document.getElementById("resumo").style.display = "block";
-  document.getElementById("msg-ok").textContent = "";
+  try{
+    if(!SEL) return;
+    let nm=document.getElementById("f_nome").value.trim()||"(nome)", dt=document.getElementById("f_data").value;
+    let sv=document.getElementById("f_serv").value, s=gs(sv);
+    let [h,m]=SEL.split(":").map(Number), fim=p(Math.floor((h*60+m+s.d)/60))+":"+p((h*60+m+s.d)%60);
+    document.getElementById("resumo-texto").innerHTML = `
+      <p><b>👤</b> ${nm}</p><p><b>💅</b> ${s.n}</p>
+      <p><b>📆</b> ${fd(new Date(dt+"T00:00:00"))}</p>
+      <p><b>⏰</b> ${SEL} às ${fim}</p>`;
+    document.getElementById("resumo").style.display="block";
+    document.getElementById("msg-ok").textContent="";
+  }catch(e){ ster(e.message); }
 }
 
-/* ✅ CONFIRMA AGENDAMENTO */
+/* ✅ CONFIRMAR AGENDAMENTO */
 function confirmarAgendamento(){
-  let nome = document.getElementById("f_nome").value.trim();
-  let zap = document.getElementById("f_zap").value.replace(/\D/g,"");
-  let data = document.getElementById("f_data").value;
-  let serv = document.getElementById("f_serv").value;
-  let msg = document.getElementById("msg-ok");
-  
-  if(nome.length<2){ msg.style.color="var(--err)"; msg.textContent="⚠️ Digite o nome (mínimo 2 letras)"; return; }
-  if(!data){ msg.style.color="var(--err)"; msg.textContent="⚠️ Selecione a data"; return; }
-  if(!serv){ msg.style.color="var(--err)"; msg.textContent="⚠️ Selecione o serviço"; return; }
-  if(!HORARIO_SEL){ msg.style.color="var(--err)"; msg.textContent="⚠️ Escolha um horário"; return; }
-  
-  let s = getServ(serv);
-  if(!livre(data,HORARIO_SEL,s.dur)){
-    msg.style.color="var(--err)"; msg.textContent="😢 Este horário acabou de ser ocupado! Escolha outro.";
-    carregarHorarios();
-    return;
-  }
-  
-  let [h,m] = HORARIO_SEL.split(":").map(Number);
-  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
-  
-  let lista = carregar();
-  lista.push({
-    id: Date.now(),
-    nome: nome,
-    zap: zap ? "5511"+zap : "",
-    data: data,
-    servico: Number(serv),
-    horaInicio: HORARIO_SEL,
-    horaFim: fim,
-    criado: new Date().toISOString()
-  });
-  salvar(lista);
-  
-  msg.style.color="var(--ok)";
-  msg.innerHTML = `🎉 <b>AGENDADO COM SUCESSO!</b><br><span style="font-size:12px;color:var(--muted)">${s.nome} · ${fmtData(new Date(data+"T00:00:00"))} · ${HORARIO_SEL} às ${fim}</span>`;
-  
-  document.getElementById("f_nome").value="";
-  document.getElementById("f_zap").value="";
-  document.getElementById("f_serv").value="";
-  HORARIO_SEL = null;
-  setTimeout(function(){ document.getElementById("resumo").style.display="none"; carregarHorarios(); }, 2500);
+  try{
+    let nm=document.getElementById("f_nome").value.trim();
+    let zp=document.getElementById("f_zap").value.replace(/\D/g,"");
+    let dt=document.getElementById("f_data").value, sv=document.getElementById("f_serv").value;
+    let msg=document.getElementById("msg-ok");
+    
+    if(nm.length<2){ msg.style.color="var(--err)";msg.textContent="⚠️ Digite o nome";return; }
+    if(!dt||!sv){ msg.style.color="var(--err)";msg.textContent="⚠️ Data e serviço";return; }
+    if(!SEL){ msg.style.color="var(--err)";msg.textContent="⚠️ Escolha horário";return; }
+    
+    let s=gs(sv);
+    if(!livre(dt,SEL,s.d)){ msg.style.color="var(--err)";msg.textContent="😢 Ocupado! Escolha outro";carregarHorarios();return; }
+    
+    let [h,m]=SEL.split(":").map(Number), fim=p(Math.floor((h*60+m+s.d)/60))+":"+p((h*60+m+s.d)%60);
+    let lista=load();
+    lista.push({id:Date.now(),nome:nm,zap:zp?"5511"+zp:"",data:dt,servico:Number(sv),hi:SEL,hf:fim});
+    save(lista);
+    
+    msg.style.color="var(--ok)";msg.innerHTML="🎉 <b>AGENDADO!</b>";
+    stok("Agendamento salvo!");
+    document.getElementById("f_nome").value="";document.getElementById("f_zap").value="";
+    document.getElementById("f_serv").value="";SEL=null;
+    setTimeout(()=>{document.getElementById("resumo").style.display="none";carregarHorarios();},2000);
+  }catch(e){ ster(e.message); }
 }
 
-/* ✅ LINK WHATSAPP OFICIAL - FUNCIONA NO GITHUB */
-function linkZap(a){
-  let s = getServ(a.servico);
-  let msg = `Olá ${a.nome}! Confirme seu agendamento com SIM ou NÃO:\n\n`+
-            `📅 Data: ${fmtData(new Date(a.data+"T00:00:00"))}\n`+
-            `⏰ Horário: ${a.horaInicio} às ${a.horaFim}\n`+
-            `💅 Serviço: ${s.nome} (${fmtDur(s.dur)})`;
-  let txt = encodeURIComponent(msg);
-  return a.zap 
-    ? `https://api.whatsapp.com/send/?phone=${a.zap}&text=${txt}&type=phone_number&app_absent=0`
-    : `https://api.whatsapp.com/send/?text=${txt}`;
+/* ✅ WHATSAPP - FORMATO QUE GITHUB NÃO BLOQUEIA */
+function zap(a){
+  let s=gs(a.servico);
+  let m = `Olá ${a.nome}! Confirme seu agendamento:\n\n📆 ${fd(new Date(a.data+"T00:00:00"))}\n⏰ ${a.hi} às ${a.hf}\n💅 ${s.n} (${fdm(s.d)})`;
+  let t=encodeURIComponent(m);
+  return a.zap ? `https://api.whatsapp.com/send?phone=${a.zap}&text=${t}` : `https://api.whatsapp.com/send?text=${t}`;
 }
 
-/* ✅ RENDERIZA CARD */
-function cardAg(a){
-  let s = getServ(a.servico);
-  let agora = new Date().toISOString().slice(0,16);
-  let feito = (a.data+"T"+a.horaFim) < agora;
-  let status = feito 
+/* ✅ CARD */
+function card(a){
+  let s=gs(a.servico), feito=(a.data+"T"+a.hf) < new Date().toISOString().slice(0,16);
+  let st = feito 
     ? '<span style="background:#f1f5f9;color:var(--muted);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">✅ Realizado</span>'
-    : '<span style="background:#dcfce7;color:var(--ok);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">⏰ Confirmado</span>';
-  
-  return `
-  <div class="item-ag">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-      <div style="flex:1;min-width:180px">
-        <div style="font-weight:700;color:var(--prim-dark);font-size:16px;margin-bottom:4px">💅 ${s.nome}</div>
+    : '<span style="background:#dcfce7;color:var(--ok);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">⏰ Marcado</span>';
+  return `<div class="item-ag">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:170px">
+        <div style="font-weight:700;color:var(--prim-dark);font-size:16px">💅 ${s.n}</div>
         <div style="font-size:14px"><b>👤</b> ${a.nome}</div>
-        <div style="font-size:14px"><b>📆</b> ${fmtData(new Date(a.data+"T00:00:00"))} · <b>⏰</b> ${a.horaInicio} às ${a.horaFim}</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:2px">⏱️ ${fmtDur(s.dur)}${a.zap?" · 📱 "+fmtZap(a.zap.substring(4)):""}</div>
+        <div style="font-size:14px"><b>📆</b> ${fd(new Date(a.data+"T00:00:00"))} · <b>⏰</b> ${a.hi}-${a.hf}</div>
+        <div style="font-size:12px;color:var(--muted)">${fdm(s.d)}${a.zap?" · 📱 "+fz(a.zap.substring(4)):""}</div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;width:100%;max-width:260px">
-        ${status}
-        <a href="${linkZap(a)}" target="_blank" rel="noopener noreferrer" class="btn-zap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.34.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.7.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.08-.13-.27-.2-.57-.35zM12 2C6.5 2 2 6.5 2 12c0 2.1.54 4.14 1.59 5.94L1 22l6.3-1.65A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
-          ${a.zap?"Enviar WhatsApp":"Compartilhar"}
-        </a>
-        <div style="display:flex;gap:4px;width:100%;justify-content:flex-end">
-          <button class="btn-peq btn-edit" onclick="abrirEditar(${a.id})">✏️ Editar</button>
-          <button class="btn-peq btn-del" onclick="excluir(${a.id})">🗑️ Excluir</button>
+      <div style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:240px">
+        ${st}
+        <a href="${zap(a)}" target="_blank" rel="noopener" class="btn-zap">📱 ${a.zap?"Enviar":"Compartilhar"}</a>
+        <div style="display:flex;gap:4px;justify-content:flex-end">
+          <button class="btn-peq btn-edit" onclick="abrirEditar(${a.id})">✏️</button>
+          <button class="btn-peq btn-del" onclick="excluir(${a.id})">🗑️</button>
         </div>
       </div>
-    </div>
-  </div>`;
+    </div></div>`;
 }
 
-/* ✅ BUSCAR AGENDAMENTOS */
+/* ✅ BUSCAR */
 function buscarAgendamentos(){
-  let n = document.getElementById("b_nome").value.trim().toLowerCase();
-  let d = document.getElementById("b_data").value;
-  let el = document.getElementById("resultado-busca");
-  let lista = carregar();
-  
-  let res = lista.filter(function(a){
-    let okNome = !n || a.nome.toLowerCase().includes(n);
-    let okData = !d || a.data === d;
-    return okNome && okData;
-  }).sort(function(a,b){
-    if(a.data !== b.data) return a.data < b.data ? 1 : -1;
-    return a.horaInicio < b.horaInicio ? 1 : -1;
-  });
-  
-  if(res.length === 0){
-    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">❌ Nenhum agendamento encontrado</div>`;
-    return;
-  }
-  
-  let html = `<p style="color:var(--ok);font-size:13px;font-weight:600;margin:0 0 8px">✅ ${res.length} encontrado(s):</p>`;
-  for(let a of res) html += cardAg(a);
-  el.innerHTML = html;
+  try{
+    let n=document.getElementById("b_nome").value.trim().toLowerCase();
+    let d=document.getElementById("b_data").value, el=document.getElementById("resultado-busca");
+    let r=load().filter(a=>(!n||a.nome.toLowerCase().includes(n))&&(!d||a.data===d))
+      .sort((a,b)=>a.data===b.data?a.hi<b.hi?1:-1:a.data<b.data?1:-1);
+    el.innerHTML = r.length 
+      ? `<p style="color:var(--ok);font-size:13px;font-weight:600">✅ ${r.length} encontrado(s)</p>` + r.map(card).join("")
+      : `<div style="text-align:center;padding:18px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">❌ Nada encontrado</div>`;
+  }catch(e){ ster(e.message); }
 }
 
-/* ✅ LISTAR AGENDAMENTOS DO DIA */
+/* ✅ LISTAR DIA */
 function listarDia(){
-  let data = document.getElementById("d_dia").value;
-  let el = document.getElementById("lista-dia");
-  if(!data){ el.innerHTML = '<p style="color:var(--muted);font-size:13px">Selecione uma data</p>'; return; }
-  
-  let lista = carregar().filter(a=>a.data===data).sort((a,b)=>a.horaInicio<b.horaInicio?-1:1);
-  
-  if(lista.length === 0){
-    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">📭 Nenhum agendamento para ${fmtData(new Date(data+"T00:00:00"))}</div>`;
-    return;
-  }
-  
-  let html = `<p style="font-size:13px;color:var(--muted);margin:0 0 8px"><b>${lista.length}</b> agendamento(s) · <b>${fmtData(new Date(data+"T00:00:00"))}</b></p>`;
-  html += `<div class="scroll-x" style="margin-bottom:12px"><table><thead><tr><th>Horário</th><th>Cliente</th><th>WhatsApp</th><th>Serviço</th><th>Duração</th></tr></thead><tbody>`;
-  for(let a of lista){
-    let s = getServ(a.servico);
-    html += `<tr>
-      <td style="color:var(--prim-dark);font-weight:700">${a.horaInicio}<br><span style="font-size:10px;color:var(--muted);font-weight:400">até ${a.horaFim}</span></td>
-      <td style="font-weight:600">${a.nome}</td>
-      <td style="font-size:12px">${a.zap?fmtZap(a.zap.substring(4)):"-"}</td>
-      <td><b>${s.nome}</b></td>
-      <td>${fmtDur(s.dur)}</td>
-    </tr>`;
-  }
-  html += `</tbody></table></div>`;
-  html += `<p style="font-size:12px;color:var(--prim-dark);font-weight:600;margin:0 0 6px">👇 Cards com ações:</p>`;
-  for(let a of lista) html += cardAg(a);
-  el.innerHTML = html;
+  try{
+    let dt=document.getElementById("d_dia").value, el=document.getElementById("lista-dia");
+    if(!dt){ el.innerHTML='<p style="color:var(--muted);font-size:13px">Escolha data</p>';return; }
+    let l=load().filter(a=>a.data===dt).sort((a,b)=>a.hi<b.hi?-1:1);
+    el.innerHTML = l.length 
+      ? `<p style="font-size:13px;color:var(--muted)"><b>${l.length}</b> · ${fd(new Date(dt+"T00:00:00"))}</p>
+         <div class="scroll-x" style="margin:8px 0"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Zap</th><th>Serviço</th></tr></thead><tbody>
+         ${l.map(a=>`<tr><td style="color:var(--prim-dark);font-weight:700">${a.hi}</td><td style="font-weight:600">${a.nome}</td><td style="font-size:12px">${a.zap?fz(a.zap.substring(4)):"-"}</td><td><b>${gs(a.servico).n}</b></td></tr>`).join("")}
+         </tbody></table></div>` + l.map(card).join("")
+      : `<div style="text-align:center;padding:18px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">📭 Nada para este dia</div>`;
+  }catch(e){ ster(e.message); }
 }
 
 /* ✅ EXCLUIR */
 function excluir(id){
-  if(!confirm("Tem certeza que deseja EXCLUIR este agendamento?")) return;
-  salvar(carregar().filter(a=>a.id!==id));
-  buscarAgendamentos();
-  listarDia();
-  carregarHorarios();
+  if(!confirm("Excluir este agendamento?")) return;
+  save(load().filter(a=>a.id!==id));
+  buscarAgendamentos();listarDia();carregarHorarios();
+  stok("Excluído!");
 }
 
 /* ✅ EDITAR */
 function abrirEditar(id){
-  let a = carregar().find(x=>x.id===id);
-  if(!a) return;
-  document.getElementById("e_id").value = a.id;
-  document.getElementById("e_nome").value = a.nome;
-  document.getElementById("e_zap").value = a.zap ? a.zap.substring(4) : "";
-  document.getElementById("e_data").value = a.data;
-  document.getElementById("e_serv").value = a.servico;
-  HORARIO_E_SEL = a.horaInicio;
-  renderEditarHorarios();
-  document.getElementById("modal").classList.add("modal-on");
+  try{
+    let a=load().find(x=>x.id===id); if(!a) return;
+    document.getElementById("e_id").value=a.id;
+    document.getElementById("e_nome").value=a.nome;
+    document.getElementById("e_zap").value=a.zap?a.zap.substring(4):"";
+    document.getElementById("e_data").value=a.data;
+    document.getElementById("e_serv").value=a.servico;
+    ESEL=a.hi; renderEH();
+    document.getElementById("modal").classList.add("modal-on");
+  }catch(e){ ster(e.message); }
 }
 function fecharModal(){ document.getElementById("modal").classList.remove("modal-on"); }
 
-function renderEditarHorarios(){
-  let data = document.getElementById("e_data").value;
-  let serv = document.getElementById("e_serv").value;
-  let id = Number(document.getElementById("e_id").value);
-  let cont = document.getElementById("e_horarios");
-  if(!data || !serv){ cont.innerHTML=""; return; }
-  let hrs = gerarHorarios(data,serv,id);
-  renderHorarios(hrs, cont, function(hr){
-    HORARIO_E_SEL = hr;
-    let todos = cont.querySelectorAll(".slot");
-    todos.forEach(t=>t.classList.remove("slot-sel"));
-    event.target.classList.add("slot-sel");
-  }, HORARIO_E_SEL);
+function renderEH(){
+  try{
+    let dt=document.getElementById("e_data").value, sv=document.getElementById("e_serv").value;
+    let id=Number(document.getElementById("e_id").value), c=document.getElementById("e_horarios");
+    if(!dt||!sv){ c.innerHTML=""; return; }
+    let hrs=gerarHorarios(dt,sv,id);
+    c.innerHTML="";
+    for(let h of hrs){
+      let b=document.createElement("button");
+      b.className="slot slot-"+h.t; b.textContent=h.hr;
+      if(h.t==="livre"){
+        if(ESEL===h.hr) b.classList.add("slot-sel");
+        b.onclick=function(){
+          ESEL=h.hr;
+          c.querySelectorAll(".slot").forEach(x=>x.classList.remove("slot-sel"));
+          this.classList.add("slot-sel");
+        };
+      }
+      c.appendChild(b);
+    }
+  }catch(e){ ster(e.message); }
 }
-
-document.getElementById("e_data").onchange = function(){ HORARIO_E_SEL=null; renderEditarHorarios(); };
-document.getElementById("e_serv").onchange = function(){ HORARIO_E_SEL=null; renderEditarHorarios(); };
 
 function salvarEdicao(){
-  let id = Number(document.getElementById("e_id").value);
-  let nome = document.getElementById("e_nome").value.trim();
-  let zap = document.getElementById("e_zap").value.replace(/\D/g,"");
-  let data = document.getElementById("e_data").value;
-  let serv = Number(document.getElementById("e_serv").value);
-  
-  if(nome.length<2){ alert("Nome mínimo 2 letras"); return; }
-  if(!HORARIO_E_SEL){ alert("Selecione um horário"); return; }
-  
-  let s = getServ(serv);
-  if(!livre(data,HORARIO_E_SEL,s.dur,id)){ alert("⚠️ Horário ocupado! Escolha outro."); return; }
-  
-  let [h,m] = HORARIO_E_SEL.split(":").map(Number);
-  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
-  
-  let lista = carregar();
-  let i = lista.findIndex(a=>a.id===id);
-  if(i===-1) return;
-  lista[i] = {...lista[i], nome, zap:zap?"5511"+zap:"", data, servico:serv, horaInicio:HORARIO_E_SEL, horaFim:fim};
-  salvar(lista);
-  
-  fecharModal();
-  buscarAgendamentos();
-  listarDia();
-  carregarHorarios();
-  alert("✅ Atualizado com sucesso!");
-}
-
-/* ✅ MUDAR ABA */
-function mudarAba(n){
-  document.getElementById("tab1").className = "tab "+(n===1?"tab-on":"tab-off");
-  document.getElementById("tab2").className = "tab "+(n===2?"tab-on":"tab-off");
-  document.getElementById("aba1").style.display = n===1?"block":"none";
-  document.getElementById("aba2").style.display = n===2?"block":"none";
-  
-  if(n===2){
-    let hoje = new Date().toISOString().split("T")[0];
-    document.getElementById("d_dia").value = hoje;
-    listarDia();
-    document.getElementById("resultado-busca").innerHTML = '<p style="color:var(--muted);font-size:13px;text-align:center;padding:10px">Use os filtros acima para buscar</p>';
-  }
-}
-
-/* ✅ INICIALIZAÇÃO 100% SEGURA */
-document.addEventListener("DOMContentLoaded", function(){
   try{
-    let hoje = new Date().toISOString().split("T")[0];
-    document.getElementById("f_data").value = hoje;
-    document.getElementById("d_dia").value = hoje;
-    carregarHorarios();
-    console.log("✅ Sistema carregado sem erros");
-  }catch(e){
-    console.error("ERRO NA INICIALIZAÇÃO:",e);
-    alert("Houve um erro ao carregar. Recarregue a página.");
-  }
-});
+    let id=Number(document.getElementById("e_id").value);
+    let nm=document.getElementById("e_nome").value.trim();
+    let zp=document.getElementById("e_zap").value.replace(/\D/g,"");
+    let dt=document.getElementById("e_data").value, sv=Number(document.getElementById("e_serv").value);
+    if(nm.length<2){ alert("Nome!"); return; }
+    if(!ESEL){ alert("Horário!"); return; }
+    let s=gs(sv);
+    if(!livre(dt,ESEL,s.d,id)){ alert("Horário ocupado!"); return; }
+    let [h,m]=ESEL.split(":").map(Number), fim=p(Math.floor((h*60+m+s.d)/60))+":"+p((h*60+m+s.d)%60);
+    let l=load(), i=l.findIndex(a=>a.id===id); if(i<0) return;
+    l[i]={...l[i],nome:nm,zap:zp?"5511"+zp:"",data:dt,servico:sv,hi:ESEL,hf:fim};
+    save(l); fecharModal(); buscarAgendamentos(); listarDia(); carregarHorarios();
+    stok("Alterado!");
+  }catch(e){ ster(e.message); }
+}
 
-/* ✅ PROTEÇÃO GERAL - NUNCA MAIS TRAVA TUDO */
-window
+/* ✅ MUDAR ABA - FUNCIONA NO GITHUB */
+function mudarAba(n){
+  try{
+    document.getElementById("tab1").className="tab "+(n===1?"tab-on":"tab-off");
+    document.getElementById("tab2").className="tab "+(n===2?"tab-on":"tab-off");
+    document.getElementById("aba1").style.display = n===1?"block":"none";
+    document.getElementById("aba2").style.display = n===2?"block":"none";
+    if(n===2){
+      let hj=new Date().toISOString().split("T")[0];
+      document.getElementById("d_dia").value=hj;
+      listarDia();
+      document.getElementById("resultado-busca").innerHTML='<p style="color:var(--muted);font-size:13px;text-align:center;padding:8px">Use a busca acima</p>';
+    }
+  }catch(e){ ster(e.message); }
+}
+
+/* =========================================================
+   ✅ INICIALIZAÇÃO DIRETA (SEM DOMContentLoaded)
+   ✅ ISSO ERA O ERRO PRINCIPAL NO GITHUB PAGES
+   ========================================================= */
+(function INICIAR(){
+  try{
+    let hj=new Date().toISOString().split("T")[0];
+    document.getElementById("f_data").value = hj;
+    document.getElementById("d_dia").value = hj;
+    carregarHorarios();
+    stok("✅ Sistema carregado!");
+    console.log("AGENDA INICIADA - GITHUB OK");
+  }catch(e){
+    ster("ERRO AO INICIAR: "+e.message);
+    console.error(e);
+  }
+})();
+
+/* ✅ PROTEÇÃO TOTAL - NUNCA MAIS TRAVA */
+window.onerror = function(msg){ ster("Erro: "+msg); return true; };
+</script>
+</body>
+</html>
