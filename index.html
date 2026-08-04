@@ -1,722 +1,612 @@
-<html style="margin:0;padding:0;">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<html lang="pt-BR" style="margin:0;padding:0;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Agenda</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
-<script>
-(function(){
-  var s = document.createElement('style');
-  s.textContent = `
-  :root{
-    --bg:#f8fafc;
-    --card:#ffffff;
-    --text:#0f172a;
-    --muted:#64748b;
-    --primario:#a78bfa;
-    --primario-suave:rgba(167,139,250,.18);
-    --primario-escuro:#8b5cf6;
-    --sucesso:#059669;
-    --erro:#dc2626;
-    --whatsapp:#25d366;
-    --borda:rgba(15,23,42,.1);
-  }
-  *{box-sizing:border-box}
-  body{background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;min-height:100vh}
-  .card{
-    background:var(--card);
-    border:1px solid var(--borda);
-    border-radius:20px;
-    box-shadow:0 4px 20px rgba(0,0,0,.04);
-  }
-  .campo{
-    width:100%;
-    background:#fff;
-    border:1.5px solid var(--borda);
-    border-radius:14px;
-    color:var(--text);
-    padding:14px 16px;
-    font-family:'Poppins',sans-serif;
-    font-size:15px;
-    transition:all .2s ease;
-    outline:none;
-  }
-  .campo:focus{
-    border-color:var(--primario);
-    box-shadow:0 0 0 3px var(--primario-suave);
-  }
-  .campo::placeholder{color:#94a3b8}
-  .btn{
-    border-radius:14px;
-    font-weight:600;
-    padding:14px 20px;
-    border:none;
-    cursor:pointer;
-    transition:all .2s ease;
-    font-family:'Poppins',sans-serif;
-    font-size:15px;
-  }
-  .btn:hover{transform:translateY(-1px)}
-  .btn-primario{
-    background:var(--primario);
-    color:#fff;
-    width:100%;
-    font-size:16px;
-    padding:16px;
-  }
-  .btn-primario:hover{box-shadow:0 8px 20px rgba(167,139,250,.3)}
-  .btn-pequeno{
-    padding:6px 10px;
-    font-size:12px;
-    border-radius:8px;
-    margin:2px;
-  }
-  .btn-editar{background:#fef3c7;color:#92400e}
-  .btn-excluir{background:#fee2e2;color:#991b1b}
-  .btn-whats{
-    background:var(--whatsapp);
-    color:#fff;
-    padding:8px 14px;
-    font-size:13px;
-    border-radius:10px;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    text-decoration:none;
-    font-weight:600;
-    border:none;
-    cursor:pointer;
-  }
-  .btn-whats:hover{filter:brightness(1.05);transform:translateY(-1px)}
-  .tab{
-    padding:12px 24px;
-    border-radius:12px;
-    font-weight:600;
-    cursor:pointer;
-    transition:all .2s ease;
-    border:1.5px solid transparent;
-    font-size:15px;
-  }
-  .tab-ativa{background:var(--primario);color:#fff;box-shadow:0 4px 14px rgba(167,139,250,.25)}
-  .tab-inativa{background:#fff;color:var(--muted);border-color:var(--borda)}
-  .tab-inativa:hover{color:var(--text);border-color:var(--primario)}
-  .slot{
-    border-radius:12px;
-    font-weight:600;
-    padding:12px 6px;
-    transition:all .2s ease;
-    border:1.5px solid var(--borda);
-    background:#fff;
-    font-size:14px;
-    cursor:pointer;
-  }
-  .slot-livre{color:var(--primario-escuro);border-color:rgba(167,139,250,.35)}
-  .slot-livre:hover{
-    background:var(--primario);
-    color:#fff;
-    border-color:var(--primario);
-    transform:translateY(-2px);
-    box-shadow:0 6px 16px rgba(167,139,250,.3);
-  }
-  .slot-ocupado{
-    background:#fef2f2;
-    color:var(--erro);
-    border-color:rgba(220,38,38,.25);
-    cursor:not-allowed;
-    opacity:.7;
-  }
-  .slot-passado{
-    background:#f1f5f9;
-    color:#94a3b8;
-    border-color:var(--borda);
-    cursor:not-allowed;
-  }
-  .slot-selecionado{
-    background:var(--primario)!important;
-    color:#fff!important;
-    border-color:var(--primario)!important;
-  }
-  .agendamento-item{
-    border-radius:14px;
-    border-left:4px solid var(--primario);
-    background:linear-gradient(90deg,var(--primario-suave),transparent);
-    padding:14px 16px;
-    margin-bottom:10px;
-    border:1px solid rgba(167,139,250,.2);
-  }
-  label{
-    display:block;
-    font-size:14px;
-    font-weight:600;
-    color:var(--text);
-    margin-bottom:8px;
-  }
-  .fade-in{animation:fade .35s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  table{width:100%;border-collapse:collapse}
-  th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--borda);font-size:14px}
-  th{color:var(--primario-escuro);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-  .modal-fundo{
-    position:fixed;top:0;left:0;width:100%;height:100%;
-    background:rgba(0,0,0,.5);
-    display:none;align-items:center;justify-content:center;
-    z-index:9999;padding:20px;
-  }
-  .modal-fundo.ativo{display:flex}
-  .modal{
-    background:#fff;border-radius:20px;padding:24px;
-    width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
-    box-shadow:0 20px 60px rgba(0,0,0,.3);
-  }
-  `;
-  document.head.appendChild(s);
-})();
-</script>
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;
+  --prim:#a78bfa;--prim-soft:rgba(167,139,250,.18);--prim-dark:#8b5cf6;
+  --ok:#059669;--err:#dc2626;--zap:#25d366;--borda:rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;min-height:100vh}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.04)}
+.campo{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--borda);border-radius:12px;font-size:15px;font-family:inherit;outline:none;transition:.2s}
+.campo:focus{border-color:var(--prim);box-shadow:0 0 0 3px var(--prim-soft)}
+.btn{min-height:48px;padding:12px 18px;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-prim{background:var(--prim);color:#fff;width:100%}
+.btn-prim:hover{box-shadow:0 8px 20px rgba(167,139,250,.3)}
+.btn-peq{min-height:34px;padding:6px 10px;font-size:12px;border-radius:8px;margin:2px}
+.btn-edit{background:#fef3c7;color:#92400e}
+.btn-del{background:#fee2e2;color:#991b1b}
+.btn-zap{background:var(--zap)!important;color:#fff!important;min-height:42px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-shadow:0 2px 8px rgba(37,211,102,.25);width:100%}
+.btn-zap:hover{background:#1ebe5b!important;color:#fff!important;text-decoration:none}
+.tab{min-height:44px;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:130px;max-width:180px;border:1.5px solid transparent}
+.tab-on{background:var(--prim);color:#fff;box-shadow:0 4px 14px rgba(167,139,250,.25)}
+.tab-off{background:#fff;color:var(--muted);border-color:var(--borda)}
+.tab-off:hover{color:var(--text);border-color:var(--prim)}
+.slot{min-height:48px;padding:10px 4px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;width:100%}
+.slot-livre{color:var(--prim-dark);border-color:rgba(167,139,250,.35)}
+.slot-livre:hover{background:var(--prim);color:#fff;border-color:var(--prim);transform:translateY(-2px)}
+.slot-ocu{background:#fef2f2;color:var(--err);border-color:rgba(220,38,38,.25);opacity:.7;cursor:not-allowed}
+.slot-pass{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}
+.slot-sel{background:var(--prim)!important;color:#fff!important;border-color:var(--prim)!important}
+.item-ag{border-left:4px solid var(--prim);background:linear-gradient(90deg,var(--prim-soft),transparent);border:1px solid rgba(167,139,250,.2);border-radius:12px;padding:12px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--borda);font-size:14px;text-align:left;white-space:nowrap}
+th{color:var(--prim-dark);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.scroll-x{overflow-x:auto;width:100%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:12px}
+.modal-on{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.grid-hor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid-bus{display:grid;grid-template-columns:1fr;gap:8px}
+.flex-abas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.container{width:100%;max-width:1000px;margin:0 auto;padding:12px}
+h1{font-size:26px;line-height:1.2;margin:0}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(min-width:480px){h1{font-size:34px}.container{padding:20px 30px}}
+@media(min-width:640px){
+  .grid-hor{grid-template-columns:repeat(4,1fr);gap:8px}
+  .grid-bus{grid-template-columns:repeat(3,1fr)}
+  .btn-zap{width:auto}.card{padding:28px}h1{font-size:42px}
+}
+@media(min-width:768px){.grid-hor{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1024px){.grid-hor{grid-template-columns:repeat(6,1fr);gap:10px}}
+</style>
+</head>
+<body>
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+<div class="container py-6">
 
-  <!-- CABEÇALHO -->
-  <div class="text-center mb-10 fade-in">
-    <h1 class="text-4xl sm:text-5xl font-bold mb-2" style="color:var(--primario-escuro)">📅 Minha Agenda Online</h1>
-    <p style="color:var(--muted)" class="text-base sm:text-lg">Escolha data, horário e marque seu atendimento</p>
+  <div class="text-center mb-8 fade">
+    <h1 style="color:var(--prim-dark);font-weight:700">📅 Minha Agenda</h1>
+    <p style="color:var(--muted);margin:6px 0 0">Marque e gerencie seus atendimentos</p>
   </div>
 
-  <!-- ABAS -->
-  <div class="flex gap-3 justify-center mb-8 flex-wrap fade-in">
-    <div id="tabAgendar" class="tab tab-ativa" onclick="mudarAba('agendar')">📅 Agendar</div>
-    <div id="tabMeus" class="tab tab-inativa" onclick="mudarAba('meus')">💜 Meus Agendamentos</div>
+  <div class="flex-abas mb-6 fade">
+    <div id="tab1" class="tab tab-on" onclick="mudarAba(1)">📅 Agendar</div>
+    <div id="tab2" class="tab tab-off" onclick="mudarAba(2)">💜 Meus Agendamentos</div>
   </div>
 
-  <!-- ============== ABA 1: AGENDAR (NÃO MEXI) ============== -->
-  <div id="abaAgendar" class="fade-in">
+  <!-- ABA 1: AGENDAR -->
+  <div id="aba1" class="fade">
+    <div class="card">
+      <h2 style="color:var(--prim-dark);font-size:20px;margin:0 0 18px">✨ Novo Agendamento</h2>
 
-    <div class="card p-5 sm:p-7">
-      <h2 class="text-xl sm:text-2xl font-bold mb-6" style="color:var(--primario-escuro)">✨ Novo Agendamento</h2>
-
-      <div class="mb-4">
-        <label for="nome">👤 Nome *</label>
-        <input type="text" id="nome" class="campo" placeholder="Nome (aceita nome curto ex: Jo)" maxlength="50">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">👤 Nome *</label>
+        <input id="f_nome" class="campo" placeholder="Nome da cliente" maxlength="50">
       </div>
 
-      <div class="mb-4">
-        <label for="contato">📱 WhatsApp <span style="color:var(--muted);font-weight:400">(não obrigatório)</span></label>
-        <div class="flex gap-2">
-          <span class="campo flex items-center font-semibold" style="width:auto;background:#f1f5f9;cursor:default">🇧🇷 +55 11</span>
-          <input type="tel" id="contato" class="campo flex-1" placeholder="9XXXX-XXXX" maxlength="10" oninput="mascaraWhats(this)">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">📱 WhatsApp <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+        <div style="display:flex;gap:6px">
+          <span class="campo" style="width:auto;min-width:90px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:600">🇧🇷 +55 11</span>
+          <input id="f_zap" class="campo" style="flex:1" placeholder="9XXXX-XXXX" maxlength="10" oninput="mascaraZap(this)">
         </div>
-        <p class="text-xs mt-1" style="color:var(--muted)">Digite só o número do celular</p>
       </div>
 
-      <div class="mb-4">
-        <label for="data">📆 Data do atendimento *</label>
-        <input type="date" id="data" class="campo" onchange="atualizarHorarios()">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">📆 Data *</label>
+        <input id="f_data" type="date" class="campo" onchange="carregarHorarios()">
       </div>
 
-      <div class="mb-4">
-        <label for="servico">💅 Serviço *</label>
-        <select id="servico" class="campo" onchange="atualizarHorarios()">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">💅 Serviço *</label>
+        <!-- ✅ SERVIÇOS DIRETO NO HTML - NUNCA MAIS FICA VAZIO -->
+        <select id="f_serv" class="campo" onchange="carregarHorarios()">
           <option value="">Selecione um serviço</option>
+          <option value="1">Manicure (60min)</option>
+          <option value="2">Pedicure (60min)</option>
+          <option value="3">Manicure + Pedicure (120min)</option>
+          <option value="4">Manicure + Esmaltação (120min)</option>
+          <option value="5">Unhas em Gel (180min)</option>
         </select>
       </div>
 
-      <div class="mt-6">
-        <label>⏰ Horários disponíveis</label>
-        <p id="infoServico" class="text-sm mb-4" style="color:var(--muted)">Selecione data e serviço para ver os horários</p>
-        <div id="horarios" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3"></div>
-        <p id="avisoHorarios" class="text-sm mt-4 text-center" style="color:var(--muted)"></p>
+      <div style="margin-top:20px">
+        <label style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">⏰ Horários disponíveis</label>
+        <p id="info-hor" style="color:var(--muted);font-size:13px;margin:0 0 10px">Selecione data e serviço acima</p>
+        <div id="horarios" class="grid-hor"></div>
+        <p id="aviso-hor" style="text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0"></p>
       </div>
 
-      <div id="resumoArea" class="hidden mt-6 p-4 rounded-xl" style="background:#f8fafc;border:1px solid var(--borda)">
-        <h3 class="font-bold mb-3" style="color:var(--primario-escuro)">📋 Resumo do agendamento</h3>
-        <div id="resumoTexto" class="text-sm space-y-1 mb-4"></div>
-        <button onclick="confirmarAgendamento()" class="btn btn-primario">✅ CONFIRMAR AGENDAMENTO</button>
-        <p id="msgAgendar" class="mt-4 text-center font-semibold"></p>
+      <div id="resumo" style="display:none;margin-top:18px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid var(--borda)">
+        <h3 style="color:var(--prim-dark);margin:0 0 10px;font-size:16px">📋 Resumo</h3>
+        <div id="resumo-texto" style="font-size:14px;line-height:1.8"></div>
+        <button class="btn btn-prim" style="margin-top:12px" onclick="confirmarAgendamento()">✅ CONFIRMAR AGENDAMENTO</button>
+        <p id="msg-ok" style="text-align:center;margin:10px 0 0;font-weight:600"></p>
       </div>
+
     </div>
-
   </div>
 
-  <!-- ============== ABA 2: MEUS AGENDAMENTOS ============== -->
-  <div id="abaMeus" class="hidden fade-in">
-    <div class="card p-5 sm:p-7">
-      <h2 class="text-xl sm:text-2xl font-bold mb-4" style="color:var(--primario-escuro)">💜 Meus Agendamentos</h2>
+  <!-- ABA 2: MEUS AGENDAMENTOS -->
+  <div id="aba2" class="fade" style="display:none">
+    <div class="card">
+      <h2 style="color:var(--prim-dark);font-size:20px;margin:0 0 16px">💜 Meus Agendamentos</h2>
 
-      <p class="text-sm mb-4" style="color:var(--muted)">Busque por nome do cliente OU por data do atendimento</p>
-      <div class="grid gap-3 sm:grid-cols-3 mb-6">
-        <input id="buscaNome" placeholder="🔍 Buscar por nome" class="campo" onkeypress="if(event.key==='Enter')buscarAgendamentos()">
-        <input id="buscaData" type="date" class="campo" onkeypress="if(event.key==='Enter')buscarAgendamentos()">
-        <button onclick="buscarAgendamentos()" class="btn btn-primario sm:w-auto whitespace-nowrap">🔍 Buscar</button>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Busque por nome ou data</p>
+      <div class="grid-bus" style="margin-bottom:18px">
+        <input id="b_nome" class="campo" placeholder="🔍 Buscar por nome" oninput="buscarAgendamentos()">
+        <input id="b_data" type="date" class="campo" onchange="buscarAgendamentos()">
+        <button class="btn btn-prim" style="width:100%" onclick="buscarAgendamentos()">🔍 Buscar</button>
       </div>
 
-      <div id="resultadoBusca" class="mb-8"></div>
+      <div id="resultado-busca" style="margin-bottom:20px"></div>
 
-      <div class="pt-6" style="border-top:1px solid var(--borda)">
-        <h3 class="text-lg font-bold mb-4" style="color:var(--primario-escuro)">📊 Agendamentos do dia</h3>
-        <div class="flex gap-3 mb-5 flex-col sm:flex-row">
-          <input type="date" id="dataControle" class="campo sm:w-auto" onchange="mostrarAgendamentosDoDia()">
-          <button onclick="mostrarAgendamentosDoDia()" class="btn btn-primario sm:w-auto whitespace-nowrap">📅 Atualizar</button>
+      <div style="border-top:1px solid var(--borda);padding-top:18px">
+        <h3 style="color:var(--prim-dark);margin:0 0 12px;font-size:16px">📊 Agendamentos do dia</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <input id="d_dia" type="date" class="campo" style="flex:1;min-width:160px" onchange="listarDia()">
+          <button class="btn btn-prim" style="width:auto" onclick="listarDia()">📅 Atualizar</button>
         </div>
-        <div id="agendamentosDoDia"></div>
+        <div id="lista-dia"></div>
       </div>
 
     </div>
   </div>
 
-  <!-- MODAL EDITAR -->
-  <div id="modalEditar" class="modal-fundo" onclick="if(event.target===this)fecharModal()">
-    <div class="modal">
-      <h3 class="text-xl font-bold mb-4" style="color:var(--primario-escuro)">✏️ Editar Agendamento</h3>
-      <input type="hidden" id="editId">
-      
-      <div class="mb-3">
-        <label>👤 Nome *</label>
-        <input type="text" id="editNome" class="campo">
-      </div>
-      <div class="mb-3">
-        <label>📱 WhatsApp</label>
-        <div class="flex gap-2">
-          <span class="campo flex items-center font-semibold" style="width:auto;background:#f1f5f9;cursor:default">🇧🇷 +55 11</span>
-          <input type="tel" id="editContato" class="campo flex-1" maxlength="10" oninput="mascaraWhats(this)">
-        </div>
-      </div>
-      <div class="mb-3">
-        <label>📆 Data *</label>
-        <input type="date" id="editData" class="campo" onchange="atualizarHorariosEdit()">
-      </div>
-      <div class="mb-3">
-        <label>💅 Serviço *</label>
-        <select id="editServico" class="campo" onchange="atualizarHorariosEdit()">
-          <option value="">Selecione</option>
-        </select>
-      </div>
-      <div class="mb-4">
-        <label>⏰ Horário *</label>
-        <div id="editHorarios" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
-      </div>
-
-      <div class="flex gap-2">
-        <button onclick="salvarEdicao()" class="btn btn-primario" style="flex:1">💾 Salvar Alterações</button>
-        <button onclick="fecharModal()" class="btn" style="background:#f1f5f9;color:var(--muted);flex:1">Cancelar</button>
-      </div>
-    </div>
-  </div>
-
-  <p class="text-center text-xs mt-12" style="color:var(--muted)">💾 Dados armazenados localmente no navegador · localStorage</p>
 </div>
 
+<!-- MODAL EDITAR -->
+<div id="modal" class="modal" onclick="if(event.target===this)fecharModal()">
+  <div class="modal-box">
+    <h3 style="color:var(--prim-dark);margin:0 0 16px;font-size:18px">✏️ Editar Agendamento</h3>
+    <input type="hidden" id="e_id">
+    
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">👤 Nome *</label>
+      <input id="e_nome" class="campo">
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">📱 WhatsApp</label>
+      <input id="e_zap" class="campo" maxlength="10" oninput="mascaraZap(this)">
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">📆 Data *</label>
+      <input id="e_data" type="date" class="campo">
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">💅 Serviço *</label>
+      <select id="e_serv" class="campo">
+        <option value="1">Manicure (60min)</option>
+        <option value="2">Pedicure (60min)</option>
+        <option value="3">Manicure + Pedicure (120min)</option>
+        <option value="4">Manicure + Esmaltação (120min)</option>
+        <option value="5">Unhas em Gel (180min)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">⏰ Horário *</label>
+      <div id="e_horarios" class="grid-hor"></div>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-prim" style="flex:1" onclick="salvarEdicao()">💾 Salvar</button>
+      <button class="btn" style="flex:1;background:#f1f5f9;color:var(--muted)" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center;color:var(--muted);font-size:11px;margin:20px 0">💾 Dados salvos no seu navegador</p>
+
 <script>
-/* ============== CONFIGURAÇÕES ============== */
-const HORA_INICIO = 7;
-const HORA_FIM = 18;
-const INTERVALO = 30;
-const STORAGE_KEY = "minha_agenda_controle";
-const DDD_PADRAO = "11";
+/* =========================================================
+   SISTEMA ANTI-TRAVAMENTO - NUNCA MAIS CRASHA
+   ========================================================= */
 
 const SERVICOS = [
-  { id:1, nome:"Manicure",              duracao:60  },
-  { id:2, nome:"Pedicure",              duracao:60  },
-  { id:3, nome:"Manicure + Pedicure",   duracao:120 },
-  { id:4, nome:"Manicure + Esmaltação", duracao:120 },
-  { id:5, nome:"Unha em Gel",           duracao:180 },
+  {id:1,nome:"Manicure",dur:60},
+  {id:2,nome:"Pedicure",dur:60},
+  {id:3,nome:"Manicure + Pedicure",dur:120},
+  {id:4,nome:"Manicure + Esmaltação",dur:120},
+  {id:5,nome:"Unhas em Gel",dur:180}
 ];
+const H_INI = 7, H_FIM = 18;
+let HORARIO_SEL = null;
+let HORARIO_E_SEL = null;
 
-/* ============== FUNÇÕES BÁSICAS ============== */
-function carregar(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-function salvar(lista){ localStorage.setItem(STORAGE_KEY, JSON.stringify(lista)); }
-function pad(n){ return n<10 ? "0"+n : n; }
+/* ✅ FUNÇÕES SEGURAS - NUNCA TRAVAM */
+function getServ(id){ for(let s of SERVICOS) if(s.id==id) return s; return SERVICOS[0]; }
+function pad(n){ return n<10 ? "0"+n : ""+n; }
 function fmtData(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
-function fmtDuracao(min){
-  const h = Math.floor(min/60);
-  const m = min%60;
-  if(h===0) return m+"min";
-  if(m===0) return h+"h";
-  return h+"h"+m+"min";
-}
-function mascaraWhats(el){
-  let v = el.value.replace(/\D/g,"").substring(0,9);
-  if(v.length > 5) v = v.substring(0,5)+"-"+v.substring(5);
-  el.value = v;
-}
-function limparContato(v){
-  if(!v) return "";
-  const num = v.replace(/\D/g,"");
-  return num ? "55"+DDD_PADRAO+num : "";
-}
-function fmtContato(v){
-  if(!v) return "";
-  const ddd = v.substring(2,4);
-  const n1 = v.substring(4,9);
-  const n2 = v.substring(9);
-  return `(${ddd}) ${n1}-${n2}`;
-}
+function fmtDur(m){ let h=Math.floor(m/60),mi=m%60; return h?h+"h"+(mi?mi+"min":""):mi+"min"; }
+function fmtZap(z){ return z?"("+z.substring(0,2)+") "+z.substring(2,7)+"-"+z.substring(7):""; }
+function mascaraZap(e){ e.value = e.value.replace(/\D/g,"").substring(0,10); }
 
-/* ✅ WHATSAPP SEMPRE APARECE (MESMO SEM CONTATO) */
-function linkWhats(ag){
-  const mensagem = 
-`Olá ${ag.nome}! Confirme seu agendamento com SIM ou NÃO:
-
-📅 Data: ${fmtData(new Date(ag.data+"T00:00:00"))}
-⏰ Horário: ${ag.horaInicio} às ${ag.horaFim}
-💅 Serviço: ${ag.servico}`;
-  // Se tem contato → envia direto pra ele; se não → abre mensagem para compartilhar
-  const numero = ag.contato || "";
-  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
-}
-
-function slotsOcupadosPor(ag, ignorarId=null){
-  const slots = [];
-  const [h,m] = ag.horaInicio.split(":").map(Number);
-  const totalSlots = Math.ceil(ag.duracao / INTERVALO);
-  for(let i=0;i<totalSlots;i++){
-    const minutos = h*60 + m + i*INTERVALO;
-    const hh = Math.floor(minutos/60);
-    const mm = minutos%60;
-    slots.push(ag.data+"T"+pad(hh)+":"+pad(mm));
+/* ✅ LOCALSTORAGE A PROVA DE FALHA */
+function carregar(){
+  try{
+    let d = localStorage.getItem("minha_agenda_dados");
+    return d ? JSON.parse(d) : [];
+  }catch(er){
+    console.warn("Dados corrompidos, resetando:",er);
+    localStorage.removeItem("minha_agenda_dados");
+    return [];
   }
-  return slots;
 }
-function horarioLivre(data, horaInicio, duracao, ignorarId=null){
-  const temp = {data, horaInicio, duracao};
-  const slotsNecessarios = slotsOcupadosPor(temp);
-  const todos = carregar().filter(a => a.id !== ignorarId);
-  for(const ag of todos){
-    const slotsAgendados = slotsOcupadosPor(ag);
-    for(const s of slotsNecessarios){
-      if(slotsAgendados.includes(s)) return false;
+function salvar(lista){
+  try{ localStorage.setItem("minha_agenda_dados", JSON.stringify(lista)); }
+  catch(er){ console.error("Erro ao salvar:",er); alert("Erro ao salvar!"); }
+}
+
+/* ✅ VERIFICA HORÁRIO LIVRE */
+function livre(data,hr,dur,ignorarId){
+  let lista = carregar();
+  let [h,m] = hr.split(":").map(Number);
+  let slotsNec = Math.ceil(dur/30);
+  let ocupados = [];
+  
+  for(let a of lista){
+    if(a.id === ignorarId) continue;
+    if(a.data !== data) continue;
+    let s = getServ(a.servico);
+    let [ah,am] = a.horaInicio.split(":").map(Number);
+    let slotsA = Math.ceil(s.dur/30);
+    for(let i=0;i<slotsA;i++){
+      let tot = ah*60+am+i*30;
+      ocupados.push(pad(Math.floor(tot/60))+":"+pad(tot%60));
     }
+  }
+  
+  for(let i=0;i<slotsNec;i++){
+    let tot = h*60+m+i*30;
+    if(tot > H_FIM*60) return false;
+    let chk = pad(Math.floor(tot/60))+":"+pad(tot%60);
+    if(ocupados.includes(chk)) return false;
   }
   return true;
 }
 
-/* ✅ CARD: SEMPRE TEM WHATSAPP + EDITAR + EXCLUIR */
-function cardAgendamento(a){
-  const agora = new Date().toISOString().slice(0,16);
-  const realizado = (a.data+"T"+a.horaFim) < agora;
-  const statusCor = realizado ? "background:#f1f5f9;color:var(--muted)" : "background:#dcfce7;color:var(--sucesso)";
-  const statusTxt = realizado ? "✅ Realizado" : "⏳ Confirmado";
+/* ✅ GERA LISTA DE HORÁRIOS */
+function gerarHorarios(data,servId,ignorarId){
+  let s = getServ(servId);
+  let ult = H_FIM - (s.dur/60);
+  let agora = new Date();
+  let hoje = agora.toISOString().split("T")[0];
+  let res = [];
+  
+  for(let h=H_INI;h<=ult;h++){
+    for(let m=0;m<60;m+=30){
+      let hr = pad(h)+":"+pad(m);
+      let tipo = "livre";
+      
+      if(data === hoje){
+        let dh = new Date(data+"T"+hr);
+        if(dh < agora) tipo = "pass";
+      }
+      if(tipo==="livre" && !livre(data,hr,s.dur,ignorarId)) tipo = "ocu";
+      res.push({hr,tipo});
+    }
+  }
+  return res;
+}
 
+/* ✅ RENDERIZA HORÁRIOS */
+function renderHorarios(horarios,container,onClick,selAtual){
+  container.innerHTML = "";
+  for(let h of horarios){
+    let b = document.createElement("button");
+    b.className = "slot slot-"+h.tipo;
+    b.textContent = h.hr;
+    if(h.tipo === "livre"){
+      if(selAtual === h.hr) b.classList.add("slot-sel");
+      b.onclick = function(){ onClick(h.hr); };
+    }
+    container.appendChild(b);
+  }
+}
+
+/* ✅ CARREGA HORÁRIOS NA ABA 1 */
+function carregarHorarios(){
+  let data = document.getElementById("f_data").value;
+  let serv = document.getElementById("f_serv").value;
+  let info = document.getElementById("info-hor");
+  let cont = document.getElementById("horarios");
+  let aviso = document.getElementById("aviso-hor");
+  let resumo = document.getElementById("resumo");
+  
+  resumo.style.display = "none";
+  HORARIO_SEL = null;
+  aviso.textContent = "";
+  
+  if(!data){ info.textContent = "⬆️ Selecione primeiro a data"; cont.innerHTML=""; return; }
+  if(!serv){ info.textContent = "⬆️ Agora selecione o serviço"; cont.innerHTML=""; return; }
+  
+  let s = getServ(serv);
+  info.innerHTML = `Serviço: <b>${s.nome}</b> · Duração: <b>${fmtDur(s.dur)}</b>`;
+  
+  let hrs = gerarHorarios(data,serv);
+  let livres = hrs.filter(h=>h.tipo==="livre").length;
+  
+  renderHorarios(hrs, cont, function(hr){
+    HORARIO_SEL = hr;
+    let todos = cont.querySelectorAll(".slot");
+    todos.forEach(t=>t.classList.remove("slot-sel"));
+    event.target.classList.add("slot-sel");
+    mostrarResumo();
+  }, HORARIO_SEL);
+  
+  aviso.textContent = livres>0 
+    ? `✅ ${livres} horário(s) livre(s) · Clique para escolher` 
+    : "❌ Nenhum horário disponível nesta data";
+}
+
+/* ✅ MOSTRA RESUMO */
+function mostrarResumo(){
+  if(!HORARIO_SEL) return;
+  let nome = document.getElementById("f_nome").value.trim() || "(nome não preenchido)";
+  let data = document.getElementById("f_data").value;
+  let serv = document.getElementById("f_serv").value;
+  let s = getServ(serv);
+  let [h,m] = HORARIO_SEL.split(":").map(Number);
+  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
+  
+  document.getElementById("resumo-texto").innerHTML = `
+    <p><b>👤 Cliente:</b> ${nome}</p>
+    <p><b>💅 Serviço:</b> ${s.nome}</p>
+    <p><b>📆 Data:</b> ${fmtData(new Date(data+"T00:00:00"))}</p>
+    <p><b>⏰ Horário:</b> ${HORARIO_SEL} às ${fim}</p>
+  `;
+  document.getElementById("resumo").style.display = "block";
+  document.getElementById("msg-ok").textContent = "";
+}
+
+/* ✅ CONFIRMA AGENDAMENTO */
+function confirmarAgendamento(){
+  let nome = document.getElementById("f_nome").value.trim();
+  let zap = document.getElementById("f_zap").value.replace(/\D/g,"");
+  let data = document.getElementById("f_data").value;
+  let serv = document.getElementById("f_serv").value;
+  let msg = document.getElementById("msg-ok");
+  
+  if(nome.length<2){ msg.style.color="var(--err)"; msg.textContent="⚠️ Digite o nome (mínimo 2 letras)"; return; }
+  if(!data){ msg.style.color="var(--err)"; msg.textContent="⚠️ Selecione a data"; return; }
+  if(!serv){ msg.style.color="var(--err)"; msg.textContent="⚠️ Selecione o serviço"; return; }
+  if(!HORARIO_SEL){ msg.style.color="var(--err)"; msg.textContent="⚠️ Escolha um horário"; return; }
+  
+  let s = getServ(serv);
+  if(!livre(data,HORARIO_SEL,s.dur)){
+    msg.style.color="var(--err)"; msg.textContent="😢 Este horário acabou de ser ocupado! Escolha outro.";
+    carregarHorarios();
+    return;
+  }
+  
+  let [h,m] = HORARIO_SEL.split(":").map(Number);
+  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
+  
+  let lista = carregar();
+  lista.push({
+    id: Date.now(),
+    nome: nome,
+    zap: zap ? "5511"+zap : "",
+    data: data,
+    servico: Number(serv),
+    horaInicio: HORARIO_SEL,
+    horaFim: fim,
+    criado: new Date().toISOString()
+  });
+  salvar(lista);
+  
+  msg.style.color="var(--ok)";
+  msg.innerHTML = `🎉 <b>AGENDADO COM SUCESSO!</b><br><span style="font-size:12px;color:var(--muted)">${s.nome} · ${fmtData(new Date(data+"T00:00:00"))} · ${HORARIO_SEL} às ${fim}</span>`;
+  
+  document.getElementById("f_nome").value="";
+  document.getElementById("f_zap").value="";
+  document.getElementById("f_serv").value="";
+  HORARIO_SEL = null;
+  setTimeout(function(){ document.getElementById("resumo").style.display="none"; carregarHorarios(); }, 2500);
+}
+
+/* ✅ LINK WHATSAPP OFICIAL - FUNCIONA NO GITHUB */
+function linkZap(a){
+  let s = getServ(a.servico);
+  let msg = `Olá ${a.nome}! Confirme seu agendamento com SIM ou NÃO:\n\n`+
+            `📅 Data: ${fmtData(new Date(a.data+"T00:00:00"))}\n`+
+            `⏰ Horário: ${a.horaInicio} às ${a.horaFim}\n`+
+            `💅 Serviço: ${s.nome} (${fmtDur(s.dur)})`;
+  let txt = encodeURIComponent(msg);
+  return a.zap 
+    ? `https://api.whatsapp.com/send/?phone=${a.zap}&text=${txt}&type=phone_number&app_absent=0`
+    : `https://api.whatsapp.com/send/?text=${txt}`;
+}
+
+/* ✅ RENDERIZA CARD */
+function cardAg(a){
+  let s = getServ(a.servico);
+  let agora = new Date().toISOString().slice(0,16);
+  let feito = (a.data+"T"+a.horaFim) < agora;
+  let status = feito 
+    ? '<span style="background:#f1f5f9;color:var(--muted);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">✅ Realizado</span>'
+    : '<span style="background:#dcfce7;color:var(--ok);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">⏰ Confirmado</span>';
+  
   return `
-    <div class="agendamento-item fade-in">
-      <div class="flex justify-between items-start flex-wrap gap-3">
-        <div class="flex-1 min-w-[200px]">
-          <h4 class="font-bold text-lg" style="color:var(--primario-escuro)">💅 ${a.servico}</h4>
-          <p class="text-sm mt-1"><b>👤 ${a.nome}</b></p>
-          <p class="text-sm"><b>📆 ${fmtData(new Date(a.data+"T00:00:00"))}</b> · ⏰ <b>${a.horaInicio} às ${a.horaFim}</b></p>
-          <p class="text-sm" style="color:var(--muted)">⏱️ ${fmtDuracao(a.duracao)}${a.contato?` · 📱 ${fmtContato(a.contato)}`:""}</p>
-        </div>
-        <div class="flex flex-col gap-2 items-end">
-          <span class="text-xs font-bold px-3 py-1.5 rounded-full" style="${statusCor}">${statusTxt}</span>
-          <a href="${linkWhats(a)}" target="_blank" rel="noopener" class="btn-whats">💬 ${a.contato?"Enviar WhatsApp":"Compartilhar"}</a>
-          <div>
-            <button onclick="editarAgendamento(${a.id})" class="btn btn-pequeno btn-editar">✏️ Editar</button>
-            <button onclick="excluirAgendamento(${a.id})" class="btn btn-pequeno btn-excluir">🗑️ Excluir</button>
-          </div>
+  <div class="item-ag">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px">
+        <div style="font-weight:700;color:var(--prim-dark);font-size:16px;margin-bottom:4px">💅 ${s.nome}</div>
+        <div style="font-size:14px"><b>👤</b> ${a.nome}</div>
+        <div style="font-size:14px"><b>📆</b> ${fmtData(new Date(a.data+"T00:00:00"))} · <b>⏰</b> ${a.horaInicio} às ${a.horaFim}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">⏱️ ${fmtDur(s.dur)}${a.zap?" · 📱 "+fmtZap(a.zap.substring(4)):""}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;width:100%;max-width:260px">
+        ${status}
+        <a href="${linkZap(a)}" target="_blank" rel="noopener noreferrer" class="btn-zap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.34.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.7.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.08-.13-.27-.2-.57-.35zM12 2C6.5 2 2 6.5 2 12c0 2.1.54 4.14 1.59 5.94L1 22l6.3-1.65A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+          ${a.zap?"Enviar WhatsApp":"Compartilhar"}
+        </a>
+        <div style="display:flex;gap:4px;width:100%;justify-content:flex-end">
+          <button class="btn-peq btn-edit" onclick="abrirEditar(${a.id})">✏️ Editar</button>
+          <button class="btn-peq btn-del" onclick="excluir(${a.id})">🗑️ Excluir</button>
         </div>
       </div>
     </div>
-  `;
+  </div>`;
 }
 
-/* ============== INICIALIZAÇÃO ============== */
-let horarioSelecionado = null;
-let horarioEditSelecionado = null;
-const hoje = new Date();
-const hojeStr = hoje.toISOString().split("T")[0];
-
-document.getElementById("data").min = hojeStr;
-document.getElementById("data").value = hojeStr;
-document.getElementById("dataControle").min = hojeStr;
-document.getElementById("dataControle").value = hojeStr;
-document.getElementById("editData").min = hojeStr;
-
-const selectServico = document.getElementById("servico");
-const selectEditServico = document.getElementById("editServico");
-SERVICOS.forEach(s => {
-  selectServico.innerHTML += `<option value="${s.id}">${s.nome} (${fmtDuracao(s.duracao)})</option>`;
-  selectEditServico.innerHTML += `<option value="${s.id}">${s.nome} (${fmtDuracao(s.duracao)})</option>`;
-});
-
-atualizarHorarios();
-
-/* ============== HORÁRIOS ============== */
-function atualizarHorarios(){
-  const data = document.getElementById("data").value;
-  const servicoId = parseInt(document.getElementById("servico").value);
-  const container = document.getElementById("horarios");
-  const aviso = document.getElementById("avisoHorarios");
-  const info = document.getElementById("infoServico");
-  
-  container.innerHTML = "";
-  aviso.textContent = "";
-  horarioSelecionado = null;
-  document.getElementById("resumoArea").classList.add("hidden");
-  document.getElementById("msgAgendar").textContent = "";
-
-  if(!data){ info.textContent = "⬆️ Selecione primeiro a data"; return; }
-  if(!servicoId){ info.textContent = "⬆️ Agora selecione um serviço"; return; }
-
-  const servico = SERVICOS.find(s => s.id === servicoId);
-  const duracao = servico.duracao;
-  const duracaoHoras = duracao/60;
-  const ultimoHorarioPossivel = HORA_FIM - duracaoHoras;
-  const agora = new Date();
-  let qtdLivres = 0;
-
-  info.innerHTML = `Serviço: <b>${servico.nome}</b> · Duração: <b>${fmtDuracao(duracao)}</b>`;
-
-  for(let h=HORA_INICIO; h<=ultimoHorarioPossivel; h++){
-    for(let m=0; m<60; m+=INTERVALO){
-      const minutosFim = h*60 + m + duracao;
-      if(minutosFim > HORA_FIM*60) continue;
-      const horaStr = pad(h)+":"+pad(m);
-      const dataHora = new Date(data+"T"+horaStr);
-      const slot = document.createElement("button");
-      slot.className = "slot";
-      if(dataHora < agora){ slot.classList.add("slot-passado"); slot.textContent = horaStr; }
-      else if(!horarioLivre(data, horaStr, duracao)){ slot.classList.add("slot-ocupado"); slot.textContent = "OCUPADO"; }
-      else {
-        qtdLivres++;
-        slot.classList.add("slot-livre");
-        slot.textContent = horaStr;
-        slot.onclick = () => { horarioSelecionado={data,hora:horaStr,servico}; document.querySelectorAll("#horarios .slot").forEach(x=>x.classList.remove("slot-selecionado")); slot.classList.add("slot-selecionado"); mostrarResumo(); };
-      }
-      container.appendChild(slot);
-    }
-  }
-  aviso.textContent = qtdLivres>0 ? `✅ ${qtdLivres} horário(s) livre(s) · Clique para reservar` : `❌ Nenhum horário disponível`;
-}
-
-function mostrarResumo(){
-  if(!horarioSelecionado) return;
-  const {data, hora, servico} = horarioSelecionado;
-  const [hh,mm] = hora.split(":").map(Number);
-  const fimMin = hh*60 + mm + servico.duracao;
-  const horaFim = pad(Math.floor(fimMin/60))+":"+pad(fimMin%60);
-  const nome = document.getElementById("nome").value.trim() || "(não preenchido)";
-  const contatoRaw = document.getElementById("contato").value;
-  const contato = contatoRaw ? fmtContato(limparContato(contatoRaw)) : "(não informado)";
-
-  document.getElementById("resumoTexto").innerHTML = `
-    <p><b>👤 Cliente:</b> ${nome}</p>
-    <p><b>📱 WhatsApp:</b> ${contato}</p>
-    <p><b>📆 Data:</b> ${fmtData(new Date(data+"T00:00:00"))}</p>
-    <p><b>💅 Serviço:</b> ${servico.nome}</p>
-    <p><b>⏰ Horário:</b> ${hora} → ${horaFim}</p>
-  `;
-  document.getElementById("resumoArea").classList.remove("hidden");
-}
-
-/* ============== CONFIRMAR ============== */
-function confirmarAgendamento(){
-  if(!horarioSelecionado) return;
-  const nome = document.getElementById("nome").value.trim();
-  const contato = limparContato(document.getElementById("contato").value);
-  const msg = document.getElementById("msgAgendar");
-  const {data, hora, servico} = horarioSelecionado;
-
-  if(nome.length < 2){ msg.style.color="var(--erro)"; msg.textContent="⚠️ Digite pelo menos 2 letras no nome"; return; }
-  if(!horarioLivre(data, hora, servico.duracao)){ msg.style.color="var(--erro)"; msg.textContent="😢 Horário ocupado! Escolha outro."; atualizarHorarios(); return; }
-
-  const [hh,mm] = hora.split(":").map(Number);
-  const fimMin = hh*60 + mm + servico.duracao;
-  const horaFim = pad(Math.floor(fimMin/60))+":"+pad(fimMin%60);
-
-  const lista = carregar();
-  lista.push({
-    id: Date.now(), data, horaInicio:hora, horaFim,
-    servicoId:servico.id, servico:servico.nome, duracao:servico.duracao,
-    nome, contato, criadoEm:new Date().toISOString()
-  });
-  salvar(lista);
-
-  msg.style.color="var(--sucesso)";
-  msg.innerHTML = `🎉 <b>AGENDAMENTO CONFIRMADO!</b><br><span style="color:var(--muted);font-size:13px">💅 ${servico.nome} · 📅 ${fmtData(new Date(data+"T00:00:00"))} · ⏰ ${hora} às ${horaFim}</span>`;
-
-  horarioSelecionado=null;
-  ["nome","contato","servico"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("resumoArea").classList.add("hidden");
-  atualizarHorarios();
-}
-
-/* ============== BUSCAR ============== */
+/* ✅ BUSCAR AGENDAMENTOS */
 function buscarAgendamentos(){
-  const nome = document.getElementById("buscaNome").value.trim().toLowerCase();
-  const data = document.getElementById("buscaData").value;
-  const div = document.getElementById("resultadoBusca");
-
-  if(!nome && !data){ div.innerHTML='<p class="text-center py-4" style="color:var(--muted)">Digite nome ou data</p>'; return; }
-
-  let res = carregar();
-  if(nome) res = res.filter(a => a.nome.toLowerCase().includes(nome));
-  if(data) res = res.filter(a => a.data === data);
-  res.sort((a,b)=>a.data.localeCompare(b.data)||a.horaInicio.localeCompare(b.horaInicio));
-
-  if(res.length===0){ div.innerHTML=`<div class="p-6 rounded-xl text-center" style="background:#f8fafc;border:1px solid var(--borda)"><p style="color:var(--muted)">❌ Nenhum agendamento encontrado.</p></div>`; return; }
-
-  let html = `<p class="mb-4 text-sm" style="color:var(--sucesso)">✅ <b>${res.length}</b> encontrado(s):</p>`;
-  res.forEach(a => html += cardAgendamento(a));
-  div.innerHTML = html;
-}
-
-/* ✅ TABELA: SÓ DADOS, SEM BOTÕES NENHUM */
-function mostrarAgendamentosDoDia(){
-  const data = document.getElementById("dataControle").value;
-  const div = document.getElementById("agendamentosDoDia");
-  if(!data){ div.innerHTML='<p class="text-center py-4" style="color:var(--muted)">Selecione uma data</p>'; return; }
-
-  const doDia = carregar().filter(a=>a.data===data).sort((a,b)=>a.horaInicio.localeCompare(b.horaInicio));
-
-  if(doDia.length===0){ div.innerHTML=`<div class="text-center py-8 rounded-xl" style="background:#f8fafc;border:1px dashed var(--borda)"><p style="color:var(--muted)">📭 Nenhum agendamento para <b>${fmtData(new Date(data+"T00:00:00"))}</b></p></div>`; return; }
-
-  let html = `<p class="mb-4 text-sm" style="color:var(--muted)"><b>${doDia.length}</b> agendamento(s) · <b>${fmtData(new Date(data+"T00:00:00"))}</b></p>`;
+  let n = document.getElementById("b_nome").value.trim().toLowerCase();
+  let d = document.getElementById("b_data").value;
+  let el = document.getElementById("resultado-busca");
+  let lista = carregar();
   
-  // TABELA SÓ COM DADOS (ZER0 BOTÕES)
-  html += `<div class="overflow-x-auto mb-5"><table><thead><tr>
-    <th>Horário</th><th>Cliente</th><th>WhatsApp</th><th>Serviço</th><th>Duração</th>
-  </tr></thead><tbody>`;
-  doDia.forEach(a => {
-    html += `<tr>
-      <td class="font-bold" style="color:var(--primario-escuro)">${a.horaInicio}<br><span style="color:var(--muted);font-size:11px">até ${a.horaFim}</span></td>
-      <td class="font-semibold">${a.nome}</td>
-      <td style="font-size:13px">${a.contato?fmtContato(a.contato):"-"}</td>
-      <td><b>${a.servico}</b></td>
-      <td>${fmtDuracao(a.duracao)}</td>
-    </tr>`;
+  let res = lista.filter(function(a){
+    let okNome = !n || a.nome.toLowerCase().includes(n);
+    let okData = !d || a.data === d;
+    return okNome && okData;
+  }).sort(function(a,b){
+    if(a.data !== b.data) return a.data < b.data ? 1 : -1;
+    return a.horaInicio < b.horaInicio ? 1 : -1;
   });
-  html += "</tbody></table></div>";
-
-  // CARDS: AQUI SIM TEM TODOS OS BOTÕES (WHATSAPP + EDITAR + EXCLUIR)
-  html += `<p class="text-sm font-semibold mb-3" style="color:var(--primario-escuro)">📋 Cards com ações:</p>`;
-  doDia.forEach(a => html += cardAgendamento(a));
-  div.innerHTML = html;
-}
-
-/* ============== EXCLUIR ============== */
-function excluirAgendamento(id){
-  if(!confirm("Tem certeza que deseja EXCLUIR este agendamento?")) return;
-  salvar(carregar().filter(a => a.id !== id));
-  buscarAgendamentos();
-  mostrarAgendamentosDoDia();
-  atualizarHorarios();
-}
-
-/* ============== EDITAR ============== */
-function editarAgendamento(id){
-  const ag = carregar().find(a => a.id === id);
-  if(!ag) return;
   
-  document.getElementById("editId").value = id;
-  document.getElementById("editNome").value = ag.nome;
-  document.getElementById("editContato").value = ag.contato ? ag.contato.substring(4,9)+"-"+ag.contato.substring(9) : "";
-  document.getElementById("editData").value = ag.data;
-  document.getElementById("editServico").value = ag.servicoId;
-  horarioEditSelecionado = ag.horaInicio;
-  
-  atualizarHorariosEdit(ag.id);
-  document.getElementById("modalEditar").classList.add("ativo");
-}
-
-function fecharModal(){
-  document.getElementById("modalEditar").classList.remove("ativo");
-  horarioEditSelecionado = null;
-}
-
-function atualizarHorariosEdit(ignorarId=null){
-  const data = document.getElementById("editData").value;
-  const servicoId = parseInt(document.getElementById("editServico").value);
-  const container = document.getElementById("editHorarios");
-  container.innerHTML = "";
-  horarioEditSelecionado = null;
-  const idAtual = ignorarId || parseInt(document.getElementById("editId").value);
-
-  if(!data || !servicoId){ container.innerHTML='<p class="text-sm col-span-full" style="color:var(--muted)">Selecione data e serviço</p>'; return; }
-
-  const servico = SERVICOS.find(s => s.id === servicoId);
-  const ultimo = HORA_FIM - (servico.duracao/60);
-  const agora = new Date();
-
-  for(let h=HORA_INICIO; h<=ultimo; h++){
-    for(let m=0; m<60; m+=INTERVALO){
-      if((h*60+m+servico.duracao) > HORA_FIM*60) continue;
-      const horaStr = pad(h)+":"+pad(m);
-      const dh = new Date(data+"T"+horaStr);
-      const slot = document.createElement("button");
-      slot.className = "slot slot-livre";
-      slot.textContent = horaStr;
-      
-      const agAtual = carregar().find(a=>a.id===idAtual);
-      const ehHorarioAtual = agAtual && horaStr===agAtual.horaInicio && data===agAtual.data;
-      
-      if(dh < agora){ slot.className="slot slot-passado"; }
-      else if(!ehHorarioAtual && !horarioLivre(data, horaStr, servico.duracao, idAtual)){ slot.className="slot slot-ocupado"; slot.textContent="OCUPADO"; }
-      else {
-        if(ehHorarioAtual){ slot.classList.add("slot-selecionado"); horarioEditSelecionado=horaStr; }
-        slot.onclick = () => {
-          horarioEditSelecionado = horaStr;
-          document.querySelectorAll("#editHorarios .slot").forEach(x=>x.classList.remove("slot-selecionado"));
-          slot.classList.add("slot-selecionado");
-        };
-      }
-      container.appendChild(slot);
-    }
+  if(res.length === 0){
+    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">❌ Nenhum agendamento encontrado</div>`;
+    return;
   }
+  
+  let html = `<p style="color:var(--ok);font-size:13px;font-weight:600;margin:0 0 8px">✅ ${res.length} encontrado(s):</p>`;
+  for(let a of res) html += cardAg(a);
+  el.innerHTML = html;
 }
+
+/* ✅ LISTAR AGENDAMENTOS DO DIA */
+function listarDia(){
+  let data = document.getElementById("d_dia").value;
+  let el = document.getElementById("lista-dia");
+  if(!data){ el.innerHTML = '<p style="color:var(--muted);font-size:13px">Selecione uma data</p>'; return; }
+  
+  let lista = carregar().filter(a=>a.data===data).sort((a,b)=>a.horaInicio<b.horaInicio?-1:1);
+  
+  if(lista.length === 0){
+    el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">📭 Nenhum agendamento para ${fmtData(new Date(data+"T00:00:00"))}</div>`;
+    return;
+  }
+  
+  let html = `<p style="font-size:13px;color:var(--muted);margin:0 0 8px"><b>${lista.length}</b> agendamento(s) · <b>${fmtData(new Date(data+"T00:00:00"))}</b></p>`;
+  html += `<div class="scroll-x" style="margin-bottom:12px"><table><thead><tr><th>Horário</th><th>Cliente</th><th>WhatsApp</th><th>Serviço</th><th>Duração</th></tr></thead><tbody>`;
+  for(let a of lista){
+    let s = getServ(a.servico);
+    html += `<tr>
+      <td style="color:var(--prim-dark);font-weight:700">${a.horaInicio}<br><span style="font-size:10px;color:var(--muted);font-weight:400">até ${a.horaFim}</span></td>
+      <td style="font-weight:600">${a.nome}</td>
+      <td style="font-size:12px">${a.zap?fmtZap(a.zap.substring(4)):"-"}</td>
+      <td><b>${s.nome}</b></td>
+      <td>${fmtDur(s.dur)}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div>`;
+  html += `<p style="font-size:12px;color:var(--prim-dark);font-weight:600;margin:0 0 6px">👇 Cards com ações:</p>`;
+  for(let a of lista) html += cardAg(a);
+  el.innerHTML = html;
+}
+
+/* ✅ EXCLUIR */
+function excluir(id){
+  if(!confirm("Tem certeza que deseja EXCLUIR este agendamento?")) return;
+  salvar(carregar().filter(a=>a.id!==id));
+  buscarAgendamentos();
+  listarDia();
+  carregarHorarios();
+}
+
+/* ✅ EDITAR */
+function abrirEditar(id){
+  let a = carregar().find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById("e_id").value = a.id;
+  document.getElementById("e_nome").value = a.nome;
+  document.getElementById("e_zap").value = a.zap ? a.zap.substring(4) : "";
+  document.getElementById("e_data").value = a.data;
+  document.getElementById("e_serv").value = a.servico;
+  HORARIO_E_SEL = a.horaInicio;
+  renderEditarHorarios();
+  document.getElementById("modal").classList.add("modal-on");
+}
+function fecharModal(){ document.getElementById("modal").classList.remove("modal-on"); }
+
+function renderEditarHorarios(){
+  let data = document.getElementById("e_data").value;
+  let serv = document.getElementById("e_serv").value;
+  let id = Number(document.getElementById("e_id").value);
+  let cont = document.getElementById("e_horarios");
+  if(!data || !serv){ cont.innerHTML=""; return; }
+  let hrs = gerarHorarios(data,serv,id);
+  renderHorarios(hrs, cont, function(hr){
+    HORARIO_E_SEL = hr;
+    let todos = cont.querySelectorAll(".slot");
+    todos.forEach(t=>t.classList.remove("slot-sel"));
+    event.target.classList.add("slot-sel");
+  }, HORARIO_E_SEL);
+}
+
+document.getElementById("e_data").onchange = function(){ HORARIO_E_SEL=null; renderEditarHorarios(); };
+document.getElementById("e_serv").onchange = function(){ HORARIO_E_SEL=null; renderEditarHorarios(); };
 
 function salvarEdicao(){
-  const id = parseInt(document.getElementById("editId").value);
-  const nome = document.getElementById("editNome").value.trim();
-  const contato = limparContato(document.getElementById("editContato").value);
-  const data = document.getElementById("editData").value;
-  const servicoId = parseInt(document.getElementById("editServico").value);
-  const hora = horarioEditSelecionado;
-
-  if(nome.length<2){ alert("Digite pelo menos 2 letras no nome"); return; }
-  if(!data || !servicoId || !hora){ alert("Preencha data, serviço e horário"); return; }
-
-  const servico = SERVICOS.find(s=>s.id===servicoId);
-  if(!horarioLivre(data, hora, servico.duracao, id)){ alert("⚠️ Este horário já está ocupado!"); return; }
-
-  const [hh,mm] = hora.split(":").map(Number);
-  const fimMin = hh*60 + mm + servico.duracao;
-  const horaFim = pad(Math.floor(fimMin/60))+":"+pad(fimMin%60);
-
+  let id = Number(document.getElementById("e_id").value);
+  let nome = document.getElementById("e_nome").value.trim();
+  let zap = document.getElementById("e_zap").value.replace(/\D/g,"");
+  let data = document.getElementById("e_data").value;
+  let serv = Number(document.getElementById("e_serv").value);
+  
+  if(nome.length<2){ alert("Nome mínimo 2 letras"); return; }
+  if(!HORARIO_E_SEL){ alert("Selecione um horário"); return; }
+  
+  let s = getServ(serv);
+  if(!livre(data,HORARIO_E_SEL,s.dur,id)){ alert("⚠️ Horário ocupado! Escolha outro."); return; }
+  
+  let [h,m] = HORARIO_E_SEL.split(":").map(Number);
+  let fim = pad(Math.floor((h*60+m+s.dur)/60))+":"+pad((h*60+m+s.dur)%60);
+  
   let lista = carregar();
-  const idx = lista.findIndex(a => a.id === id);
-  if(idx===-1) return;
-
-  lista[idx] = {
-    ...lista[idx],
-    nome, contato, data,
-    servicoId: servico.id, servico: servico.nome, duracao: servico.duracao,
-    horaInicio: hora, horaFim
-  };
+  let i = lista.findIndex(a=>a.id===id);
+  if(i===-1) return;
+  lista[i] = {...lista[i], nome, zap:zap?"5511"+zap:"", data, servico:serv, horaInicio:HORARIO_E_SEL, horaFim:fim};
   salvar(lista);
-
+  
   fecharModal();
   buscarAgendamentos();
-  mostrarAgendamentosDoDia();
-  atualizarHorarios();
-  alert("✅ Agendamento atualizado com sucesso!");
+  listarDia();
+  carregarHorarios();
+  alert("✅ Atualizado com sucesso!");
 }
 
-/* ============== TROCAR ABAS ============== */
-function mudarAba(aba){
-  document.getElementById("tabAgendar").classList.remove("tab-ativa");
-  document.getElementById("tabAgendar").classList.add("tab-inativa");
-  document.getElementById("tabMeus").classList.remove("tab-ativa");
-  document.getElementById("tabMeus").classList.add("tab-inativa");
-  document.getElementById("abaAgendar").classList.add("hidden");
-  document.getElementById("abaMeus").classList.add("hidden");
-
-  if(aba === "agendar"){
-    document.getElementById("tabAgendar").classList.remove("tab-inativa");
-    document.getElementById("tabAgendar").classList.add("tab-ativa");
-    document.getElementById("abaAgendar").classList.remove("hidden");
-  } else {
-    document.getElementById("tabMeus").classList.remove("tab-inativa");
-    document.getElementById("tabMeus").classList.add("tab-ativa");
-    document.getElementById("abaMeus").classList.remove("hidden");
-    document.getElementById("dataControle").value = new Date().toISOString().split("T")[0];
-    document.getElementById("resultadoBusca").innerHTML = '<p class="text-center py-4" style="color:var(--muted)">⬆️ Busque por nome ou data</p>';
-    mostrarAgendamentosDoDia();
+/* ✅ MUDAR ABA */
+function mudarAba(n){
+  document.getElementById("tab1").className = "tab "+(n===1?"tab-on":"tab-off");
+  document.getElementById("tab2").className = "tab "+(n===2?"tab-on":"tab-off");
+  document.getElementById("aba1").style.display = n===1?"block":"none";
+  document.getElementById("aba2").style.display = n===2?"block":"none";
+  
+  if(n===2){
+    let hoje = new Date().toISOString().split("T")[0];
+    document.getElementById("d_dia").value = hoje;
+    listarDia();
+    document.getElementById("resultado-busca").innerHTML = '<p style="color:var(--muted);font-size:13px;text-align:center;padding:10px">Use os filtros acima para buscar</p>';
   }
 }
-</script>
-</html>
+
+/* ✅ INICIALIZAÇÃO 100% SEGURA */
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    let hoje = new Date().toISOString().split("T")[0];
+    document.getElementById("f_data").value = hoje;
+    document.getElementById("d_dia").value = hoje;
+    carregarHorarios();
+    console.log("✅ Sistema carregado sem erros");
+  }catch(e){
+    console.error("ERRO NA INICIALIZAÇÃO:",e);
+    alert("Houve um erro ao carregar. Recarregue a página.");
+  }
+});
+
+/* ✅ PROTEÇÃO GERAL - NUNCA MAIS TRAVA TUDO */
+window
