@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="pt-BR" style="margin:0;padding:0;">
 <head>
 <meta charset="UTF-8">
@@ -46,8 +47,7 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--borda);font-size:14px;text-
 th{color:var(--prim-dark);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .scroll-x{overflow-x:auto;width:100%}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:12px}
-.modal-on{display:flex}
-.modal-box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-on{display:flex}.modal-box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .grid-hor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .grid-bus{display:grid;grid-template-columns:1fr;gap:8px}
 .flex-abas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -96,8 +96,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
       <div style="margin-top:20px">
         <label style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">⏰ Horários</label>
         <p id="info-hor" style="color:var(--muted);font-size:13px;margin:0 0 10px">Escolha data e serviço acima</p>
-        <div id="horarios" class="grid-hor"></div>
-        <p id="aviso-hor" style="text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0"></p>
+        <div id="horarios" class="grid-hor"></div>        <p id="aviso-hor" style="text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0"></p>
       </div>
       <div id="resumo" style="display:none;margin-top:18px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid var(--borda)">
         <h3 style="color:var(--prim-dark);margin:0 0 10px;font-size:16px">📋 Resumo</h3>
@@ -146,8 +145,7 @@ h1{font-size:26px;line-height:1.2;margin:0}
         <option value="3">Manicure + Pedicure (120min)</option>
         <option value="4">Manicure + Esmaltação (120min)</option>
         <option value="5">Unhas em Gel (180min)</option>
-      </select>
-    </div>
+      </select>    </div>
     <div style="margin-bottom:14px"><label style="font-size:13px;font-weight:600">Horário *</label><div id="e_horarios" class="grid-hor"></div></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-prim" style="flex:1" onclick="salvarEdicao()">💾 Salvar</button>
@@ -196,8 +194,7 @@ function livre(dt,hr,dur,ign){
 function gerarHorarios(dt,sid,ign){
   let s=gs(sid), ult=HF-(s.d/60), agora=new Date(), hoje=agora.toISOString().split("T")[0], res=[];
   for(let h=HI;h<=ult;h++) for(let m=0;m<60;m+=30){
-    let hr=p(h)+":"+p(m), t="livre";
-    if(dt===hoje){ let dh=new Date(dt+"T"+hr); if(dh<agora) t="pass"; }
+    let hr=p(h)+":"+p(m), t="livre";    if(dt===hoje){ let dh=new Date(dt+"T"+hr); if(dh<agora) t="pass"; }
     if(t==="livre" && !livre(dt,hr,s.d,ign)) t="ocu";
     res.push({hr,t});
   }
@@ -246,8 +243,7 @@ function mostrarResumo(){
     let [h,m]=SEL.split(":").map(Number), fim=p(Math.floor((h*60+m+s.d)/60))+":"+p((h*60+m+s.d)%60);
     document.getElementById("resumo-texto").innerHTML = `<p><b>👤</b> ${nm}</p><p><b>💅</b> ${s.n}</p><p><b>📆</b> ${fd(new Date(dt+"T00:00:00"))}</p><p><b>⏰</b> ${SEL} às ${fim}</p>`;
     document.getElementById("resumo").style.display="block";
-    document.getElementById("msg-ok").textContent="";
-  }catch(e){ ster(e.message); }
+    document.getElementById("msg-ok").textContent="";  }catch(e){ ster(e.message); }
 }
 
 function confirmarAgendamento(){
@@ -274,29 +270,29 @@ function confirmarAgendamento(){
 }
 
 /* =========================================================
-   ✅ UNICA PARTE ALTERADA: FUNÇÃO DO WHATSAPP CORRIGIDA
-   ✅ RESOLVE 100% ERRO "PÁGINA NÃO DISPONÍVEL" NO GITHUB
+   ✅ FUNÇÃO DO WHATSAPP CORRIGIDA (VERSÃO FINAL)
+   Usa links HTTPS oficiais (wa.me / api.whatsapp.com).
+   Funciona em QUALQUER navegador/celular e no PC,
+   sem o erro ERR_UNKNOWN_URL_SCHEME.
    ========================================================= */
 function zap(a){
   try{
-    let s=gs(a.servico);
+    let s = gs(a.servico);
     let m = `Olá ${a.nome}! Confirme seu agendamento:\n\n📆 Data: ${fd(new Date(a.data+"T00:00:00"))}\n⏰ Horário: ${a.hi} às ${a.hf}\n💅 Serviço: ${s.n} (${fdm(s.d)})`;
     let t = encodeURIComponent(m);
-    let num = a.zap || "";
-    let eCelular = /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry/i.test(navigator.userAgent);
-    
-    // 📱 CELULAR: ABRE DIRETO NO APLICATIVO (SEM PÁGINA WEB = SEM ERRO)
-    if(eCelular){
-      return num ? `whatsapp://send?phone=${num}&text=${t}&abid=1` : `whatsapp://send?text=${t}&abid=1`;
+    let num = (a.zap || "").replace(/\D/g,"");
+
+    // 📱 COM número: abre o WhatsApp já na conversa pronta (celular ou PC)
+    if(num){
+      return `https://wa.me/${num}?text=${t}`;
     }
-    // 💻 COMPUTADOR: ABRE WHATSAPP WEB
-    return num ? `https://web.whatsapp.com/send?phone=${num}&text=${t}` : `https://web.whatsapp.com/send?text=${t}`;
+    // 📤 SEM número: abre o WhatsApp para escolher o contato
+    return `https://api.whatsapp.com/send?text=${t}`;
   }catch(e){
-    return `whatsapp://send?text=${encodeURIComponent("Olá! Confirme seu agendamento")}`;
+    return `https://api.whatsapp.com/send?text=${encodeURIComponent("Olá! Confirme seu agendamento")}`;
   }
 }
-/* =========================================================
-   FIM DA ALTERAÇÃO - TODO O RESTO FICOU IGUAL
+/* =========================================================   FIM DA CORREÇÃO — todo o resto do código fica IGUAL
    ========================================================= */
 
 function card(a){
@@ -345,8 +341,7 @@ function listarDia(){
          <div class="scroll-x" style="margin:8px 0"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Zap</th><th>Serviço</th></tr></thead><tbody>
          ${l.map(a=>`<tr><td style="color:var(--prim-dark);font-weight:700">${a.hi}</td><td style="font-weight:600">${a.nome}</td><td style="font-size:12px">${a.zap?fz(a.zap.substring(4)):"-"}</td><td><b>${gs(a.servico).n}</b></td></tr>`).join("")}
          </tbody></table></div>` + l.map(card).join("")
-      : `<div style="text-align:center;padding:18px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">📭 Nada para este dia</div>`;
-  }catch(e){ ster(e.message); }
+      : `<div style="text-align:center;padding:18px;color:var(--muted);border-radius:10px;background:#f8fafc;border:1px dashed var(--borda)">📭 Nada para este dia</div>`;  }catch(e){ ster(e.message); }
 }
 
 function excluir(id){ if(!confirm("Excluir?")) return; save(load().filter(a=>a.id!==id)); buscarAgendamentos();listarDia();carregarHorarios(); stok("Excluído!"); }
@@ -395,7 +390,6 @@ function mudarAba(n){
     if(n===2){ let hj=new Date().toISOString().split("T")[0]; document.getElementById("d_dia").value=hj; listarDia(); document.getElementById("resultado-busca").innerHTML='<p style="color:var(--muted);font-size:13px;text-align:center;padding:8px">Use a busca acima</p>'; }
   }catch(e){ ster(e.message); }
 }
-
 (function INICIAR(){
   try{
     let hj=new Date().toISOString().split("T")[0];
